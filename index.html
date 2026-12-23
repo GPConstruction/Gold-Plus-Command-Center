@@ -406,6 +406,31 @@
     </div>
   </div>
 
+  <!-- ── BCSS accordion (supervisors) ── -->
+  <div class="acc-item" id="acc-bcss">
+    <div class="acc-header" onclick="toggleAccordion('bcss')">
+      <div class="acc-left">
+        <span class="acc-icon">👷</span>
+        <span class="acc-title">BCSS (Supervisors) — Expired, Expiring or Not Gone</span>
+      </div>
+      <div class="acc-right">
+        <span class="acc-meta" id="acc-bcss-meta">–</span>
+        <span class="acc-badge" id="acc-bcss-badge">0</span>
+        <span class="acc-chevron" id="acc-bcss-chevron">▸</span>
+      </div>
+    </div>
+    <div class="acc-body" id="acc-bcss-body" style="display:none">
+      <div class="alert-banner">
+        <div class="alert-icon">👷</div>
+        <div class="alert-text">
+          <strong id="bcss-summary-text">Loading…</strong><br>
+          Building Construction Supervisors Safety Course (now "Supervise Construction Work for WSH"): compulsory for workers assigned as construction supervisors. Under MOM rules, a worker who has passed it does not need CSOC.
+        </div>
+      </div>
+      <div id="bcss-table-wrap"></div>
+    </div>
+  </div>
+
   <!-- ── COE Expiring accordion (shown only when within 7 months) ── -->
   <div class="acc-item" id="acc-coe" style="display:none">
     <div class="acc-header" onclick="toggleAccordion('coe')">
@@ -587,6 +612,7 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px">
       <div>&#10003; Work permit expiry <span style="opacity:.85">(within 4 months)</span></div>
       <div>&#10003; CSOC <span style="opacity:.85">(expired, within 4 months, or not gone / no record)</span></div>
+      <div>&#10003; BCSS <span style="opacity:.85">(supervisors: expired, within 4 months, or not gone / no record)</span></div>
       <div>&#10003; Coretrade eligibility <span style="opacity:.85">(eligible now)</span></div>
       <div>&#10003; COE expiry <span style="opacity:.85">(within 6 months)</span></div>
       <div>&#10003; Vehicle insurance <span style="opacity:.85">(within 2 months)</span></div>
@@ -1002,6 +1028,7 @@
         <th onclick="sortWorkers('wp')" data-col="wp">WP / SP No.</th>
         <th onclick="sortWorkers('expiry')" data-col="expiry">WP Expiry</th>
         <th onclick="sortWorkers('csoc')" data-col="csoc">CSOC Expiry</th>
+        <th onclick="sortWorkers('bcssStatus')" data-col="bcssStatus">BCSS</th>
         <th>Skills</th>
       </tr></thead>
       <tbody id="worker-body"></tbody>
@@ -1403,6 +1430,7 @@ function updateBadges() {
 function renderImportant() {
   const now = new Date();
   const csocDue = renderCsoc();
+  const bcssDue = renderBcss();
   const workers120 = WORKERS.filter(w => {
     const d = parseExpiry(w.expiry);
     if (!d) return false;
@@ -1791,7 +1819,7 @@ function renderImportant() {
   const _isGstMonth=_gstMonths.includes(_curMonth);
   const _daysToGstEnd=_isGstMonth?new Date(_now.getFullYear(),_curMonth+1,0).getDate()-_curDay:999;
   const _gstDue=_isGstMonth&&_daysToGstEnd<=21;
-  const totalAlerts = count120+csocDue+coeLorries.length+cntVehIns+cntRoadTax+cntLicence+cntWIIns+(noCoretrade.filter(w=>w.isEligible).length)+_progressDue.length+(_gstDue?1:0);
+  const totalAlerts = count120+csocDue+bcssDue+coeLorries.length+cntVehIns+cntRoadTax+cntLicence+cntWIIns+(noCoretrade.filter(w=>w.isEligible).length)+_progressDue.length+(_gstDue?1:0);
   const gstAcc=document.getElementById('acc-gst');
   if(gstAcc){
     const qn={2:'Q1 (Jan-Mar)',5:'Q2 (Apr-Jun)',8:'Q3 (Jul-Sep)',11:'Q4 (Oct-Dec)'};
@@ -1839,14 +1867,66 @@ function normaliseDate(str) {
   return String(d).padStart(2,'0') + '/' + String(mo).padStart(2,'0') + '/' + y;
 }
 
-// Singaporeans and anyone marked "Not required" in the CSOC Status column are left out
-const csocNeeded = w => w.nationality !== 'Singaporean' && !/^not required$/i.test(w.csocStatus || '');
+// BCSS counts as held when marked Passed, or when an expiry date is filled in, unless that date has passed
+const bcssIs = (w, re) => re.test(w.bcssStatus || '');
+const bcssHeld = w => (bcssIs(w, /^passed$/i) || !!w.bcss) && !(w.bcss && isExpired(w.bcss));
+// Tracked: everyone marked Supervisor, plus anyone given a BCSS status or date
+const bcssTracked = w => !bcssIs(w, /^not required$/i) && ((w.skills || []).includes('Supervisor') || !!w.bcssStatus || !!w.bcss);
+
+// Singaporeans, anyone marked "Not required" in the CSOC Status column, and anyone holding BCSS are left out
+const csocNeeded = w => w.nationality !== 'Singaporean' && !/^not required$/i.test(w.csocStatus || '') && !bcssHeld(w);
 
 function csocNoDateLabel(w) {
-  if (!csocNeeded(w)) return `<span style="color:var(--text3)">${w.csocStatus ? 'Not required' : '—'}</span>`;
+  if (!csocNeeded(w)) return `<span style="color:var(--text3)">${/^not required$/i.test(w.csocStatus || '') ? 'Not required' : bcssHeld(w) ? 'Has BCSS' : '—'}</span>`;
   if (/^booked$/i.test(w.csocStatus || '')) return '<span class="days-pill warning">Booked</span>';
   if (/^not gone/i.test(w.csocStatus || '')) return '<span class="days-pill critical">Not gone yet</span>';
   return '<span class="days-pill critical">No record</span>';
+}
+
+function bcssLabel(w) {
+  if (!bcssTracked(w)) return `<span style="color:var(--text3)">${w.bcssStatus ? 'Not required' : '—'}</span>`;
+  if (w.bcss && daysUntil(w.bcss) <= 120) return `${daysPillHTML(w.bcss)}${bcssIs(w, /^booked$/i) ? ' <span class="days-pill warning">Booked</span>' : ''}`;
+  if (bcssHeld(w)) return `<span class="qs-awarded">Passed</span>${w.bcss ? `<div style="font-size:12.5px;color:var(--text3);margin-top:3px">to ${w.bcss}</div>` : ''}`;
+  if (bcssIs(w, /^booked$/i)) return '<span class="days-pill warning">Booked</span>';
+  return `<span class="days-pill critical">${bcssIs(w, /^not gone/i) ? 'Not gone yet' : 'No record'}</span>`;
+}
+
+// Draws the BCSS section and returns how many need action
+function renderBcss() {
+  const tracked = WORKERS.filter(bcssTracked);
+  const due = tracked.filter(w => w.bcss && daysUntil(w.bcss) <= 120).sort((a,b) => parseExpiry(a.bcss) - parseExpiry(b.bcss));
+  const expired  = due.filter(w => isExpired(w.bcss));
+  const expiring = due.filter(w => !isExpired(w.bcss));
+  const notGone  = tracked.filter(w => !w.bcss && !bcssHeld(w));
+  const total = due.length + notGone.length;
+
+  const meta = document.getElementById('acc-bcss-meta');
+  meta.textContent = [expired.length && `${expired.length} EXPIRED`, expiring.length && `${expiring.length} expiring`, notGone.length && `${notGone.length} not gone / no record`].filter(Boolean).join(' · ') || 'All clear';
+  meta.style.color = !total ? 'var(--green)' : expired.length || notGone.length ? '#B3221A' : '#944E00';
+  document.getElementById('acc-bcss-badge').textContent = total;
+  document.getElementById('bcss-summary-text').textContent = [
+    expired.length && `${expired.length} BCSS already EXPIRED.`,
+    expiring.length && `${expiring.length} expiring within 4 months.`,
+    notGone.length && `${notGone.length} not gone for BCSS, or nothing recorded in the Worker List.`
+  ].filter(Boolean).join(' ') || 'Every supervisor has BCSS. All clear.';
+
+  const section = (title, list) => list.length ? `<div class="imp-section-title">${title} <span class="imp-count">${list.length}</span></div>
+    <div class="card" style="margin-bottom:16px"><div style="overflow-x:auto"><table>
+    <thead><tr><th>#</th><th>Name</th><th>Nationality</th><th>Supervisor</th><th>BCSS Expiry</th><th>Status</th></tr></thead>
+    <tbody>${list.map(w => `<tr>
+      <td style="color:var(--text3)">${w.ref}</td>
+      <td><strong>${w.name}</strong></td>
+      <td><span class="tag tag-grey">${w.nationality}</span></td>
+      <td>${(w.skills || []).includes('Supervisor') ? 'Yes' : '—'}</td>
+      <td style="font-size:13.5px">${w.bcss || '—'}</td>
+      <td>${bcssLabel(w)}</td>
+    </tr>`).join('')}</tbody></table></div></div>` : '';
+  document.getElementById('bcss-table-wrap').innerHTML =
+    section('⛔ EXPIRED — BCSS already expired', expired) +
+    section('🟡 Expiring within 4 months', expiring) +
+    section('🔴 Not gone for BCSS / no record', notGone) +
+    (notGone.length ? '<div class="notice" style="margin-bottom:12px">To clear a name: set "BCSS Status" in the Worker List to Passed or Not required.</div>' : '');
+  return total;
 }
 
 // Draws the CSOC section and returns how many need action:
@@ -1891,7 +1971,7 @@ function renderCsoc() {
     section('🔴 Critical — Expiring within 30 days', critical, '') +
     section('🟡 Upcoming — Expiring within 31–120 days', later, 'gold') +
     section('🔴 Not gone for CSOC / no record', notGone, '') +
-    (notGone.length ? '<div class="notice" style="margin-bottom:12px">To clear a name: fill in the "CSOC Expiry Date" column in the Worker List, or set "CSOC Status" to Not required.</div>' : '');
+    (notGone.length ? '<div class="notice" style="margin-bottom:12px">To clear a name: fill in the "CSOC Expiry Date" column in the Worker List, or set "CSOC Status" to Not required. Anyone whose "BCSS Status" is Passed drops off by himself.</div>' : '');
   return total;
 }
 
@@ -2278,6 +2358,7 @@ function renderWorkers() {
   list = list.slice().sort((a,b) => {
     let av = a[workerSortCol], bv = b[workerSortCol];
     if (workerSortCol==='expiry' || workerSortCol==='csoc') { av = parseExpiry(av)||new Date(0); bv = parseExpiry(bv)||new Date(0); }
+    if (workerSortCol==='bcssStatus') { av = av||''; bv = bv||''; }
     if (av < bv) return -workerSortDir;
     if (av > bv) return workerSortDir;
     return 0;
@@ -2294,12 +2375,12 @@ function renderWorkers() {
 
   const b = document.getElementById('worker-body');
   if (!list.length) {
-    b.innerHTML = '<tr><td colspan="9" class="no-results">No workers match your filters.</td></tr>';
+    b.innerHTML = '<tr><td colspan="10" class="no-results">No workers match your filters.</td></tr>';
     return;
   }
 
   b.innerHTML = Object.entries(groups).map(([nat, workers]) => {
-    const header = `<tr class="nat-header"><td colspan="9">Nationality: ${nat} — ${workers.length} worker${workers.length!==1?'s':''}</td></tr>`;
+    const header = `<tr class="nat-header"><td colspan="10">Nationality: ${nat} — ${workers.length} worker${workers.length!==1?'s':''}</td></tr>`;
     const rows = workers.map(w => {
       const skillPills = SKILLS.map(s => `<span class="skill-pill${w.skills.includes(s)?' has':''}">${s}</span>`).join('');
       const ec = expiryClass(w.expiry);
@@ -2317,6 +2398,7 @@ function renderWorkers() {
         <td style="font-family:monospace;font-size:13.5px">${w.wp}</td>
         <td class="${ec}" style="font-size:13.5px">${w.expiry}${ec==='expiry-warn'?' ⚠':''}</td>
         <td class="${expiryClass(w.csoc)}" style="font-size:13.5px">${w.csoc ? w.csoc + (expiryClass(w.csoc)==='expiry-warn'?' ⚠':'') : csocNoDateLabel(w)}</td>
+        <td style="font-size:13.5px">${bcssLabel(w)}</td>
         <td style="max-width:300px">${skillPills}</td>
       </tr>`;
     }).join('');
@@ -3436,6 +3518,8 @@ function renderWorkersFromSheet() {
 
   // CSOC expiry column is found by its header name, so it can sit in any column of the sheet
   const csocCol = rows[headerRow].findIndex(h => /csoc\s*expiry/i.test(h || ''));
+  const bcssStatusCol = rows[headerRow].findIndex(h => /bcss\s*status/i.test(h || ''));
+  const bcssCol = rows[headerRow].findIndex(h => /bcss\s*expiry/i.test(h || ''));
   const csocStatusCol = rows[headerRow].findIndex(h => /csoc\s*status/i.test(h || ''));
 
   const workers = [];
@@ -3453,7 +3537,8 @@ function renderWorkersFromSheet() {
     const skills = SKILL_COLS.map((s,idx) => r[6+idx]==='Y' ? s : null).filter(Boolean);
     workers.push({
       ref: r[0], name: r[1].trim(), dob: r[2], fin: r[3], wp: r[4],
-      expiry: r[5], csoc: csocCol > -1 ? normaliseDate(r[csocCol]) : '', csocStatus: csocStatusCol > -1 ? (r[csocStatusCol] || '').trim() : '', nationality: currentNat, skills
+      expiry: r[5], csoc: csocCol > -1 ? normaliseDate(r[csocCol]) : '', csocStatus: csocStatusCol > -1 ? (r[csocStatusCol] || '').trim() : '',
+      bcssStatus: bcssStatusCol > -1 ? (r[bcssStatusCol] || '').trim() : '', bcss: bcssCol > -1 ? normaliseDate(r[bcssCol]) : '', nationality: currentNat, skills
     });
   }
 
