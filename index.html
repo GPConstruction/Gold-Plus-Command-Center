@@ -317,6 +317,7 @@
 <header>
   <div class="logo">G+<span> &nbsp;Gold Plus</span> Command Center</div>
   <div class="header-right">
+    <span id="live-status" style="font-size:12.5px;color:#CFCBBF;align-self:center;margin-right:4px">● Live</span>
     <button class="btn btn-gold" onclick="saveToDrive()" id="save-drive-btn">💾 Save to Drive</button>
     <button class="btn btn-gold" onclick="openAddProject()">+ Project</button>
     <button class="btn" onclick="exportData()">Export</button>
@@ -1331,7 +1332,47 @@ function switchTab(tab) {
   if (tab==='subcons') renderSubcons();
   if (tab==='costs') loadCostsSheet(false);
   if (tab==='fleet') loadFleet();
+  liveTab = tab;
+  if (Date.now() - (liveLast[tab] || 0) > 30000) liveRefresh(tab);
 }
+
+// ── Live refresh ──
+// Every tab re-reads Google Sheets when it is opened, every 2 minutes while it is on screen,
+// and when you come back to the page.
+let liveTab = 'works';
+var liveLast = {}; // tab -> time of last refresh; everything loads once at start-up
+['works','quotations','payments','deployments','workers','airtickets','overheads','costs','important'].forEach(t => liveLast[t] = Date.now());
+const LIVE_LOADERS = {
+  works:       async () => { await loadQuotations(true); await loadSheetData(true); },
+  quotations:  async () => { await loadSheetData(true); await loadQuotations(true); },
+  payments:    () => loadPayments(true),
+  deployments: () => loadDeployments(true),
+  workers:     () => loadWorkerSheet(true),
+  airtickets:  async () => { await loadWorkerSheet(true); await loadAirTickets(true); },
+  overheads:   async () => { await loadWorkerSheet(true); await loadOverheadSheet(true); },
+  costs:       () => loadCostsSheet(true),
+  important:   async () => { await Promise.all([loadWorkerSheet(true), loadOverheadSheet(true), loadSheetData(true)]); renderImportant(); }
+};
+function liveBusy() {
+  // Do not redraw while someone is typing or has a form open
+  const el = document.activeElement;
+  if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+  return [...document.querySelectorAll('[id*="modal"]')].some(m => getComputedStyle(m).position === 'fixed' && getComputedStyle(m).display !== 'none');
+}
+async function liveRefresh(tab) {
+  if (!LIVE_LOADERS[tab]) return;
+  liveLast[tab] = Date.now();
+  const status = document.getElementById('live-status');
+  try {
+    await LIVE_LOADERS[tab]();
+    restoreAccordions();
+    if (status) status.textContent = '● Checked ' + new Date().toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { console.warn('Live refresh failed', e); }
+}
+setInterval(() => { if (!document.hidden && !liveBusy()) liveRefresh(liveTab); }, 120000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !liveBusy() && Date.now() - (liveLast[liveTab] || 0) > 30000) liveRefresh(liveTab);
+});
 
 // ══════════════════════════════════════════
 // WORKS
@@ -1981,6 +2022,18 @@ function toggleAccordion(id) {
   const isOpen = body.style.display !== 'none';
   body.style.display = isOpen ? 'none' : 'block';
   chevron.classList.toggle('open', !isOpen);
+  accState[id] = !isOpen;
+}
+
+// Remember what the user opened or closed, so a live refresh does not undo it
+const accState = {};
+function restoreAccordions() {
+  Object.entries(accState).forEach(([id, open]) => {
+    const body = document.getElementById('acc-' + id + '-body');
+    const chevron = document.getElementById('acc-' + id + '-chevron');
+    if (body) body.style.display = open ? 'block' : 'none';
+    if (chevron) chevron.classList.toggle('open', open);
+  });
 }
 
 // Used by the Costs-tab KPI chips: force a specific trade's accordion open and scroll to it,
@@ -1992,6 +2045,7 @@ function expandCostsAccordion(tradeId) {
   if (!body) return;
   body.style.display = 'block';
   if (chevron) chevron.classList.add('open');
+  accState[id] = true;
   document.getElementById('acc-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -2826,7 +2880,7 @@ async function loadPayments(forceRefresh) {
   if (paymentsCache && !forceRefresh) { renderPayments(); return; }
   if (syncEl) syncEl.textContent = 'Fetching…';
   try {
-    const res = await fetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Completed Projects'));
+    const res = await sheetFetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Completed Projects'));
     const csv = await res.text();
     const rows = parseCSV(csv);
     // Expected header: Project List, Client, Project Value, Start Date, End Date, Billed, Received
@@ -2965,7 +3019,7 @@ let quotHistorySheetCache = null; // { map, fetchedAt } — in-memory only, re-f
 async function fetchQuotHistorySheet(forceRefresh) {
   if (quotHistorySheetCache && !forceRefresh) return quotHistorySheetCache.map;
   try {
-    const res = await fetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent(QUOT_HISTORY_TAB));
+    const res = await sheetFetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent(QUOT_HISTORY_TAB));
     const csv = await res.text();
     const rows = parseCSV(csv);
     const header = ((rows[0] && rows[0][0]) || '').trim().toLowerCase();
@@ -3072,7 +3126,7 @@ async function loadQuotations(forceRefresh) {
   try {
     // Ensure Project List data is available for matching against quotation titles
     if (!sheetCache) await loadSheetData(false);
-    const res = await fetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Quotation'));
+    const res = await sheetFetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Quotation'));
     const csv = await res.text();
     const rows = parseCSV(csv);
     // Header: Quotation List, Client, Project Value, Quotation Date, (blank), Confirmation, Accepted, Rejected, No Response
@@ -3371,6 +3425,12 @@ const OVERHEAD_SHEET_ID= '1WW7iZ2HfiNsNqR9Ikuk1LgRfQD32UD_Vi7pdL5Hehf0';
 const DEPLOY_SHEET_ID  = '1Z-luv5skibtoHgbS0EBe9ROlojSGBFHoO7zimAklTL0';
 const DEPLOY_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzk4zvdp0MkgLtRYTlJLB6vTcCGS77Zf3Kov7E7Dsbb6yN7CT4creHsv1LCW_o8-NhWfw/exec';
 const APPS_SCRIPT_URL  = 'https://script.google.com/macros/s/AKfycbzk4zvdp0MkgLtRYTlJLB6vTcCGS77Zf3Kov7E7Dsbb6yN7CT4creHsv1LCW_o8-NhWfw/exec';
+// All sheet reads go through here: never use a stored copy, and treat an error page as a failure
+async function sheetFetch(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok || /text\/html/i.test(res.headers.get('content-type') || '')) throw new Error('Google Sheets did not answer (' + res.status + ')');
+  return res;
+}
 const SHEET_CSV_BASE   = (id) => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=`;
 
 // ── Two-way write via Apps Script ──
@@ -3489,7 +3549,7 @@ let overheadSheetCache = null;
 async function loadWorkerSheet(forceRefresh) {
   if (workerSheetCache && !forceRefresh) { renderWorkersFromSheet(); return; }
   try {
-    const res = await fetch(SHEET_CSV_BASE(WORKER_SHEET_ID) + encodeURIComponent('Current'));
+    const res = await sheetFetch(SHEET_CSV_BASE(WORKER_SHEET_ID) + encodeURIComponent('Current'));
     const csv = await res.text();
     workerSheetCache = { rows: parseCSV(csv), fetchedAt: new Date() };
     renderWorkersFromSheet();
@@ -3611,7 +3671,7 @@ async function loadAirTickets(forceRefresh) {
   const sync = document.getElementById('air-sync');
   sync.textContent = 'Loading…';
   try {
-    const res = await fetch(SHEET_CSV_BASE(WORKER_SHEET_ID).replace('&sheet=', '&headers=1&sheet=') + encodeURIComponent('Air Tickets'));
+    const res = await sheetFetch(SHEET_CSV_BASE(WORKER_SHEET_ID).replace('&sheet=', '&headers=1&sheet=') + encodeURIComponent('Air Tickets'));
     if (!res.ok) throw new Error('HTTP ' + res.status);
     airCache = { trips: parseAirTickets(await res.text()), fetchedAt: new Date() };
     renderAirTickets();
@@ -3718,11 +3778,11 @@ async function loadOverheadSheet(forceRefresh) {
   if (overheadSheetCache && !forceRefresh) { renderOverheadsFromSheet(); return; }
   try {
     const [summRes, vehRes, propRes, wageRes, swRes] = await Promise.all([
-      fetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Summary')),
-      fetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Vehicles')),
-      fetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Properties & Loans')),
-      fetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Wages, Levy & Etc')),
-      fetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Software & Misc')),
+      sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Summary')),
+      sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Vehicles')),
+      sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Properties & Loans')),
+      sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Wages, Levy & Etc')),
+      sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Software & Misc')),
     ]);
     const [summCSV, vehCSV, propCSV, wageCSV, swCSV] = await Promise.all([
       summRes.text(), vehRes.text(), propRes.text(), wageRes.text(), swRes.text()
@@ -3830,9 +3890,9 @@ async function loadSheetData(forceRefresh) {
   try {
     // Fetch all three sheets in parallel
     const [currentRes, completedRes, clientRes] = await Promise.all([
-      fetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Current Projects')),
-      fetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Completed Projects')),
-      fetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Client List')),
+      sheetFetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Current Projects')),
+      sheetFetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Completed Projects')),
+      sheetFetch(SHEET_CSV_BASE(SHEET_ID) + encodeURIComponent('Client List')),
     ]);
     const [currentCSV, completedCSV, clientCSV] = await Promise.all([
       currentRes.text(), completedRes.text(), clientRes.text()
@@ -3851,6 +3911,12 @@ async function loadSheetData(forceRefresh) {
     if (!quotCache) { try { await loadQuotations(false); } catch(e) {} }
     renderWorksFromCache();
   } catch(e) {
+    // A failed refresh keeps the last live figures on screen
+    if (sheetCache) {
+      renderWorksFromCache();
+      document.getElementById('works-last-updated').textContent = `⚠ Could not refresh. Showing figures from ${sheetCache.fetchedAt.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit'})}`;
+      return;
+    }
     // Sheet not publicly accessible — use embedded snapshot
     renderWorksEmbedded();
     document.getElementById('works-last-updated').textContent = '⚠ Using embedded snapshot (sheet not public)';
@@ -4423,12 +4489,93 @@ const COSTS_TRADES = [
 
 let costsFilter = 'all';
 
+// Prices come live from the "App Feed" tab of the Costs sheet, which copies every materials tab.
+// COSTS_TRADES above is only a saved copy, used if Google Sheets cannot be reached.
+const COSTS_GROUPS = [
+  { id:'masonry',    icon:'🧱', label:'Masonry & Screeding',   from:['Masonry'] },
+  { id:'partition',  icon:'🪧', label:'Partition & Ceiling',   from:['Partition'] },
+  { id:'civil',      icon:'🏗️', label:'Civil / Structural',    from:['Civil'] },
+  { id:'metal',      icon:'🔩', label:'Metal & Aluminium',     from:['Metal','Metal GI','Metal MS','Metal SS','Aluminium'] },
+  { id:'electrical', icon:'⚡', label:'Electrical',            from:['Electrical'] },
+  { id:'plumbing',   icon:'🚰', label:'Plumbing',              from:['Plumbing'] },
+  { id:'acmv',       icon:'❄️', label:'Aircon / ACMV',         from:['ACMV','Exhaust'] },
+  { id:'painting',   icon:'🎨', label:'Painting',              from:['Painting'] },
+  { id:'glass',      icon:'🪟', label:'Glass, Doors & Ironmongery', from:['Glass','Doors'] },
+  { id:'timber',     icon:'🪵', label:'Timber / Carpentry',    from:['Wood'] },
+  { id:'fire',       icon:'🧯', label:'Fire Protection',       from:['Fire'] },
+  { id:'misc',       icon:'🔧', label:'Misc / Safety',         from:['Misc'] },
+  { id:'rental',     icon:'🚜', label:'Disposal & Rental',     from:['Rental'] }
+];
+
+// The sheet uses US dates, so 5/8/2026 typed for 5 Aug is stored as 8 May.
+// When swapping day and month gives a date that is not in the future, use the swapped one (same rule as the By Supplier tab).
+function costsDate(v, supplier) {
+  const m = (v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return v || '';
+  let y = +m[1], mo = +m[2], d = +m[3];
+  if (supplier === 'Ban Heng Long') return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo-1] + ' ' + y;
+  if (d <= 12 && new Date(y, d-1, mo) <= new Date()) [d, mo] = [mo, d];
+  return `${d}/${mo}/${y}`;
+}
+
+function parseCostsFeed(text) {
+  const rows = airCSV(text);
+  if (!rows.length || (rows[0][0] || '').trim() !== 'Group' || (rows[0][1] || '').trim() !== 'Material') throw new Error('the "App Feed" tab is missing from the Costs sheet');
+  const out = {}, st = {};
+  rows.slice(1).forEach(r => {
+    const [tag, item, size, unit, price, upd, sup, perM2] = r.map(x => (x || '').trim());
+    const group = tag.split('|')[0], metal = /^Metal (GI|MS|SS)$/.test(group), p = parseFloat(price) || 0;
+    const s = st[tag] = st[tag] || { name:'', size:'', unit:'', section:'' };
+    if (item) {
+      // In the metal lists a line of words is a heading ("Flat Bar") and the sizes sit under it
+      if (metal && !p && /^[A-Za-z]/.test(item)) { s.section = item; s.name = ''; return; }
+      s.name = metal && s.section ? `${group === 'Metal MS' ? 'Mild Steel ' : ''}${s.section} ${item}` : item;
+      s.size = size; s.unit = unit;
+    } else if (!s.name) return;
+    // A line with a price but no name is another price or size for the item above it
+    const e = { name: s.name, size: size || s.size, unit: unit || s.unit, price: p, supplier: sup.replace(/^M&F$/, 'M & F').replace(/^(Yong Shen|Yoong Shen Electrical)$/, 'Yoong Shen'), perM2: parseFloat(perM2) || 0 };
+    e.updated = costsDate(upd, e.supplier);
+    if (!p && !e.unit && !e.supplier) return; // heading
+    if (/^n\.?a\.?$/i.test(e.size)) e.size = '';
+    (out[group] = out[group] || []).push(e);
+  });
+  const norm = t => t.toLowerCase().replace(/\s+/g, ' ').trim();
+  return COSTS_GROUPS.map(g => {
+    const map = new Map();
+    g.from.flatMap(f => out[f] || []).forEach(e => {
+      const k = [norm(e.name), norm(e.size), norm(e.unit).replace(/s?\.?s?$/, '')].join('|');
+      if (!map.has(k)) map.set(k, []);
+      const l = map.get(k);
+      if (!l.some(x => x.price === e.price && x.supplier === e.supplier)) l.push(e);
+    });
+    const items = [...map.values()].map(l => {
+      const priced = l.filter(e => e.price > 0).sort((a, b) => a.price - b.price);
+      const best = priced[0] || l[0];
+      const label = best.size && !norm(best.name).includes(norm(best.size)) ? `${best.name} (${best.size})` : best.name;
+      return { name: label, unit: best.unit, price: best.price, updated: best.updated, supplier: best.supplier, perM2: best.perM2 || undefined,
+               alt: priced.slice(1).map(e => ({ price: e.price, supplier: e.supplier })) };
+    });
+    return { id: g.id, icon: g.icon, label: g.label, items };
+  }).filter(g => g.items.length);
+}
+
 async function loadCostsSheet(forceRefresh) {
-  // Costs data is embedded — sheet structure is complex, so use embedded data
-  // Future: can fetch live from sheet when structure is standardised
-  renderCosts();
   const el = document.getElementById('costs-sheet-sync');
-  if (el) el.textContent = `Embedded data from Costs sheet · ${new Date().toLocaleDateString('en-SG')}`;
+  if (costsCache && !forceRefresh) { renderCosts(); return; }
+  if (el) el.textContent = 'Loading…';
+  const hhmm = d => d.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' });
+  try {
+    const res = await sheetFetch(SHEET_CSV_BASE(COSTS_SHEET_ID).replace('&sheet=', '&headers=1&sheet=') + encodeURIComponent('App Feed'));
+    const trades = parseCostsFeed(await res.text());
+    if (!trades.length) throw new Error('no prices came back');
+    COSTS_TRADES.splice(0, COSTS_TRADES.length, ...trades);
+    costsCache = { fetchedAt: new Date() };
+    if (el) el.textContent = `Live from Google Sheets · ${trades.reduce((n, t) => n + t.items.length, 0)} items · synced ${hhmm(costsCache.fetchedAt)}`;
+  } catch (e) {
+    if (el) el.textContent = costsCache ? `⚠ Could not refresh. Showing prices from ${hhmm(costsCache.fetchedAt)}` : `⚠ Not live: ${e.message}. Showing an old saved price list`;
+  }
+  renderCosts();
+  restoreAccordions();
 }
 
 function renderCosts() {
