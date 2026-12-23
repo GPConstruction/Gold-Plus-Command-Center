@@ -512,7 +512,7 @@
     <div class="acc-header" onclick="toggleAccordion('licence')">
       <div class="acc-left">
         <span class="acc-icon">📋</span>
-        <span class="acc-title">BCA &amp; BizSafe Licence Renewal</span>
+        <span class="acc-title">Licences &amp; Certificates — BCA, bizSAFE, ISO 45001, PW Mark</span>
       </div>
       <div class="acc-right">
         <span class="acc-meta" id="acc-licence-meta">–</span>
@@ -525,7 +525,7 @@
         <div class="alert-icon">🔴</div>
         <div class="alert-text">
           <strong id="licence-summary-text">Loading…</strong><br>
-          An expired BCA CRS licence means you cannot legally tender for or execute construction contracts. BizSafe lapse removes WSH compliance status. Both must be renewed before expiry — do not wait for reminders.
+          Renew ISO 45001 first: bizSAFE STAR is only valid while the ISO certificate is. The BCA builder licence (GB2) is needed to carry out building works, and the CW01 registration to tender for public sector jobs.
         </div>
       </div>
       <div id="licence-table-wrap"></div>
@@ -616,10 +616,10 @@
       <div>&#10003; BCSS <span style="opacity:.85">(supervisors: expired, within 4 months, or not gone / no record)</span></div>
       <div>&#10003; Coretrade eligibility <span style="opacity:.85">(eligible now)</span></div>
       <div>&#10003; COE expiry <span style="opacity:.85">(within 6 months)</span></div>
-      <div>&#10003; Vehicle insurance <span style="opacity:.85">(within 2 months)</span></div>
-      <div>&#10003; Road tax <span style="opacity:.85">(within 2 months)</span></div>
-      <div>&#10003; BCA licence <span style="opacity:.85">(within 3 months)</span></div>
-      <div>&#10003; Workmen's injury insurance <span style="opacity:.85">(within 2 months)</span></div>
+      <div>&#10003; Vehicle insurance <span style="opacity:.85">(expired or within 2 months)</span></div>
+      <div>&#10003; Road tax <span style="opacity:.85">(expired or within 2 months)</span></div>
+      <div>&#10003; BCA, bizSAFE, ISO 45001, PW Mark <span style="opacity:.85">(3 to 6 months before expiry)</span></div>
+      <div>&#10003; Work injury and company insurance <span style="opacity:.85">(expired or within 3 months)</span></div>
       <div>&#10003; Progress claims <span style="opacity:.85">(7 days before month-end · progress payment projects only)</span></div>
       <div>&#10003; GST quarterly return <span style="opacity:.85">(3 weeks before Mar / Jun / Sep / Dec quarter-end)</span></div>
     </div>
@@ -1427,19 +1427,6 @@ function updateBadges() {
     const days = (d - new Date()) / (1000*60*60*24);
     return days >= 0 && days <= 7 * 30.44;
   }).length;
-  function countRenewals(items) {
-    const now2 = new Date();
-    return items.filter(item => {
-      if (!item.renew) return false;
-      const [dd,mm,yy] = item.renew.split('/').map(Number);
-      const d = new Date(yy,mm-1,dd);
-      return (d - now2)/(1000*60*60*24) >= 0 && (d - now2)/(1000*60*60*24) <= 90;
-    }).length;
-  }
-  const vehInsCount  = countRenewals(OH_DATA.vehicles.filter(v=>v.lorry!=='Fleet Fuel Card'&&v.insurance>0).map(v=>({renew:v.insuranceRenew})));
-  const roadTaxCount = countRenewals(OH_DATA.vehicles.filter(v=>v.lorry!=='Fleet Fuel Card'&&v.roadTax>0).map(v=>({renew:v.roadTaxRenew})));
-  const licenceCount = countRenewals(RENEWALS.licences);
-  const wiInsCount   = countRenewals(RENEWALS.companyInsurance);
   const CORETRADE_NATS2 = ['Bangladeshi','Indian','Myanmar','Vietnamese'];
   const CT_ELIGIBLE_DATA = {
     'Hossain Mohammad Arif': 'Aug-23', 'Miah Md Gaffar': 'Feb-24',
@@ -1460,7 +1447,7 @@ function updateBadges() {
     eligible.setMonth(eligible.getMonth() + 24);
     return eligible <= new Date();
   }).length;
-  const totalImp = expiring + coeExpiring + vehInsCount + roadTaxCount + licenceCount + wiInsCount + coretradeEligible;
+  const totalImp = expiring + coeExpiring + coretradeEligible;
   // Always re-render Important to keep nav badge in sync with accordion badges
   renderImportant();
 }
@@ -1611,88 +1598,41 @@ function renderImportant() {
   }
 
   // ── Helper: generic renewal accordion renderer ──
-  function renderRenewalAccordion(accId, items, threeMonthOnly) {
-    const DAYS_90 = 90;
-    const now2 = new Date();
-    const active = items.filter(item => {
-      if (!item.renew) return false;
-      const [dd,mm,yy] = item.renew.split('/').map(Number);
-      const d = new Date(yy, mm-1, dd);
-      const days = (d - now2) / (1000*60*60*24);
-      return days >= 0 && days <= DAYS_90;
-    }).map(item => {
-      const [dd,mm,yy] = item.renew.split('/').map(Number);
-      const d = new Date(yy, mm-1, dd);
-      return { ...item, daysLeft: Math.ceil((d - now2)/(1000*60*60*24)), renewDate: d };
-    }).sort((a,b) => a.daysLeft - b.daysLeft);
-
-    const accItem  = document.getElementById(`acc-${accId}`);
-    const metaEl   = document.getElementById(`acc-${accId}-meta`);
-    const badgeEl  = document.getElementById(`acc-${accId}-badge`);
-    const wrapEl   = document.getElementById(`${accId}-table-wrap`);
-    const summEl   = document.getElementById(`${accId}-summary-text`);
-
-    if (active.length === 0) {
-      accItem.style.display = 'none';
-      return 0;
-    }
-    accItem.style.display = 'block';
-    badgeEl.textContent = active.length;
-    const urgent = active.filter(i => i.daysLeft <= 30);
-    metaEl.textContent = urgent.length > 0
-      ? `${urgent.length} urgent · ${active.length} total`
-      : `${active.length} renewing within 3 months`;
-    metaEl.style.color = urgent.length > 0 ? '#B3221A' : '#944E00';
-    summEl.textContent = `${active.length} item${active.length!==1?'s':''} due for renewal within 3 months${urgent.length>0?` — ${urgent.length} within 30 days, act now`:'.'}`  ;
-
-    const pill = days => {
-      if (days <= 30)  return `<span class="days-pill critical">${days}d left</span>`;
-      if (days <= 60)  return `<span class="days-pill warning">${days}d left</span>`;
-      return `<span class="days-pill upcoming">${days}d left</span>`;
-    };
-
-    const hasNote    = active.some(i => i.note);
-    const hasCost    = active.some(i => i.monthlyCost);
-    const hasLorry   = active.some(i => i.lorry !== undefined);
-
-    wrapEl.innerHTML = `<div class="card" style="margin-bottom:16px"><div style="overflow-x:auto"><table>
-      <thead><tr>
-        <th>${hasLorry ? 'Lorry' : 'Item'}</th>
-        <th>Renewal Date</th>
-        <th>Days Left</th>
-        ${hasCost ? '<th>Monthly Cost</th>' : ''}
-        ${hasNote ? '<th>Note</th>' : ''}
-      </tr></thead>
-      <tbody>
-        ${active.map(i => `<tr>
-          <td><strong>${i.lorry ? `Lorry ${i.lorry}` : i.name}</strong></td>
-          <td class="expiry-warn" style="font-size:13.5px">${i.renew}</td>
-          <td>${pill(i.daysLeft)}</td>
-          ${hasCost ? `<td style="font-size:13.5px">${i.monthlyCost ? `SGD ${i.monthlyCost.toFixed(2)}` : '—'}</td>` : ''}
-          ${hasNote ? `<td style="font-size:13.5px;color:var(--text3)">${i.note||'—'}</td>` : ''}
-        </tr>`).join('')}
-      </tbody>
-    </table></div></div>`;
+  // Items come from the "Renewals" tab of the Overheads sheet. Expired items stay until the date is updated.
+  function renderRenewalAccordion(accId, items) {
+    const active = items.filter(i => i.renew && daysUntil(i.renew) <= (i.alertDays || 90))
+      .sort((a, b) => parseExpiry(a.renew) - parseExpiry(b.renew));
+    const missing = items.filter(i => !i.renew);
+    const accItem = document.getElementById(`acc-${accId}`), metaEl = document.getElementById(`acc-${accId}-meta`);
+    accItem.style.display = active.length || missing.length ? 'block' : 'none';
+    const expired = active.filter(i => isExpired(i.renew)).length;
+    const urgent = active.filter(i => !isExpired(i.renew) && daysUntil(i.renew) <= 30).length;
+    const parts = [];
+    if (expired) parts.push(`${expired} EXPIRED`);
+    if (active.length - expired) parts.push(`${active.length - expired} to renew`);
+    if (missing.length) parts.push(`${missing.length} without a date`);
+    metaEl.textContent = parts.join(' · ');
+    metaEl.style.color = expired || urgent ? '#B3221A' : active.length ? '#944E00' : 'var(--text3)';
+    document.getElementById(`acc-${accId}-badge`).textContent = active.length;
+    document.getElementById(`${accId}-summary-text`).textContent = active.length
+      ? `${expired ? `${expired} already EXPIRED. ` : ''}${active.length - expired ? `${active.length - expired} due for renewal${urgent ? `, ${urgent} within 30 days` : ''}.` : ''}`
+      : 'Nothing due yet, but some dates are not filled in.';
+    document.getElementById(`${accId}-table-wrap`).innerHTML = (active.length ? `<div class="card" style="margin-bottom:16px"><div style="overflow-x:auto"><table>
+      <thead><tr><th>Item</th><th>Expiry Date</th><th>Days Left</th><th>Note</th></tr></thead>
+      <tbody>${active.map(i => `<tr>
+        <td><strong>${airEsc(i.name)}</strong></td>
+        <td class="expiry-warn" style="font-size:13.5px">${i.renew}</td>
+        <td>${daysPillHTML(i.renew)}</td>
+        <td style="font-size:13.5px;color:var(--text3)">${airEsc(i.note) || '—'}</td>
+      </tr>`).join('')}</tbody></table></div></div>` : '') +
+      (missing.length ? `<div class="notice" style="margin-bottom:12px"><strong>No expiry date yet (${missing.length}):</strong> ${missing.map(i => airEsc(i.name)).join(', ')}. Fill them in on the "Renewals" tab of the <a href="https://docs.google.com/spreadsheets/d/${OVERHEAD_SHEET_ID}/edit#gid=990088" target="_blank">Overheads sheet</a>.</div>` : '');
     return active.length;
   }
 
-  // Vehicle insurance renewals
-  const vehInsItems = OH_DATA.vehicles
-    .filter(v => v.lorry !== 'Fleet Fuel Card' && v.insurance > 0)
-    .map(v => ({ lorry: v.lorry, renew: v.insuranceRenew, note: `SGD ${v.insurance.toFixed(2)}/mo premium` }));
-  const cntVehIns = renderRenewalAccordion('veh-ins', vehInsItems);
-
-  // Road tax renewals
-  const roadTaxItems = OH_DATA.vehicles
-    .filter(v => v.lorry !== 'Fleet Fuel Card' && v.roadTax > 0)
-    .map(v => ({ lorry: v.lorry, renew: v.roadTaxRenew, note: `SGD ${v.roadTax} p.a.` }));
-  const cntRoadTax = renderRenewalAccordion('roadtax', roadTaxItems);
-
-  // BCA & BizSafe licences
+  const cntVehIns  = renderRenewalAccordion('veh-ins', RENEWALS.vehicleInsurance);
+  const cntRoadTax = renderRenewalAccordion('roadtax', RENEWALS.roadTax);
   const cntLicence = renderRenewalAccordion('licence', RENEWALS.licences);
-
-  // Work Injury & PL + SATA + Medical
-  const cntWIIns = renderRenewalAccordion('wi-ins', RENEWALS.companyInsurance);
+  const cntWIIns   = renderRenewalAccordion('wi-ins', RENEWALS.companyInsurance);
 
   // ── Coretrade Status ──
   const CORETRADE_NATS = ['Bangladeshi','Indian','Myanmar','Vietnamese'];
@@ -2649,17 +2589,31 @@ const OH_DATA = {
 
 // ── Renewal dates — update these when you receive renewal notices ──
 const RENEWALS = {
+  // Saved copy for when Google Sheets cannot be reached. Live dates come from the "Renewals" tab of Overheads.
   licences: [
-    { name:'BCA CRS Licence',    renew:'', note:'Required to tender & execute construction contracts. Renew via BCA e-services.' },
-    { name:'BizSafe Level',      renew:'', note:'WSH compliance. Renewal via WSH Council. Required by most main contractors.' },
+    { name:'BCA Builder Licence GB2',    renew:'25/06/2027', alertDays:120, note:'' },
+    { name:'BCA Registration CW01 (C3)', renew:'01/08/2027', alertDays:120, note:'' },
+    { name:'ISO 45001',                  renew:'19/04/2027', alertDays:180, note:'Renew before bizSAFE STAR, which depends on it.' },
+    { name:'bizSAFE STAR',               renew:'24/04/2027', alertDays:180, note:'Needs a valid ISO 45001.' },
+    { name:'Progressive Wage Mark Plus', renew:'25/11/2027', alertDays:90,  note:'' },
   ],
-  companyInsurance: [
-    { name:'Work Injury Compensation', renew:'', monthlyCost:764.45, note:'Mandatory under WICA for all workers on site.' },
-    { name:'Public Liability',         renew:'', monthlyCost:166.70, note:'Third-party claims on site. Required by most project contracts.' },
-    { name:'SATA PCP',                 renew:'', monthlyCost:190,    note:'Worker primary care plan. Required for FW deployment.' },
-    { name:'Medical Insurance',        renew:'', monthlyCost:272,    note:'Staff medical coverage.' },
-  ]
+  companyInsurance: [], vehicleInsurance: [], roadTax: []
 };
+
+async function loadRenewals() {
+  const res = await sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID).replace('&sheet=', '&headers=1&sheet=') + 'Renewals');
+  const rows = airCSV(await res.text());
+  const head = (rows[0] || []).map(h => h.trim().toLowerCase());
+  const col = t => head.findIndex(h => h.startsWith(t));
+  const c = { name: col('item'), type: col('type'), date: col('expiry date'), days: col('alert days'), note: col('notes') };
+  if (c.name < 0 || c.type < 0 || c.date < 0) throw new Error('the "Renewals" tab is missing');
+  const pick = type => rows.slice(1).filter(r => (r[c.name] || '').trim() && (r[c.type] || '').trim() === type).map(r => ({
+    name: r[c.name].trim(), renew: normaliseDate(r[c.date]), alertDays: parseInt(r[c.days]) || 90, note: (r[c.note] || '').trim() }));
+  RENEWALS.licences = pick('Licence / Cert');
+  RENEWALS.companyInsurance = pick('Company Insurance');
+  RENEWALS.vehicleInsurance = pick('Vehicle Insurance');
+  RENEWALS.roadTax = pick('Road Tax');
+}
 
 function fmt(n) { return 'SGD ' + n.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function fmtN(n) { return n > 0 ? n.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'; }
@@ -3776,6 +3730,7 @@ function renderAirTickets() {
 // ── Overhead Sheet Live Load ──
 async function loadOverheadSheet(forceRefresh) {
   if (overheadSheetCache && !forceRefresh) { renderOverheadsFromSheet(); return; }
+  try { await loadRenewals(); updateBadges(); } catch (e) { console.warn('Renewals not refreshed:', e.message); }
   try {
     const [summRes, vehRes, propRes, wageRes, swRes] = await Promise.all([
       sheetFetch(SHEET_CSV_BASE(OVERHEAD_SHEET_ID) + encodeURIComponent('Summary')),
@@ -4493,14 +4448,14 @@ let costsFilter = 'all';
 // COSTS_TRADES above is only a saved copy, used if Google Sheets cannot be reached.
 const COSTS_GROUPS = [
   { id:'masonry',    icon:'🧱', label:'Masonry & Screeding',   from:['Masonry'] },
-  { id:'partition',  icon:'🪧', label:'Partition & Ceiling',   from:['Partition'] },
+  { id:'partition',  icon:'📐', label:'Partition & Ceiling',   from:['Partition'] },
   { id:'civil',      icon:'🏗️', label:'Civil / Structural',    from:['Civil'] },
   { id:'metal',      icon:'🔩', label:'Metal & Aluminium',     from:['Metal','Metal GI','Metal MS','Metal SS','Aluminium'] },
   { id:'electrical', icon:'⚡', label:'Electrical',            from:['Electrical'] },
   { id:'plumbing',   icon:'🚰', label:'Plumbing',              from:['Plumbing'] },
   { id:'acmv',       icon:'❄️', label:'Aircon / ACMV',         from:['ACMV','Exhaust'] },
   { id:'painting',   icon:'🎨', label:'Painting',              from:['Painting'] },
-  { id:'glass',      icon:'🪟', label:'Glass, Doors & Ironmongery', from:['Glass','Doors'] },
+  { id:'glass',      icon:'🚪', label:'Glass, Doors & Ironmongery', from:['Glass','Doors'] },
   { id:'timber',     icon:'🪵', label:'Timber / Carpentry',    from:['Wood'] },
   { id:'fire',       icon:'🧯', label:'Fire Protection',       from:['Fire'] },
   { id:'misc',       icon:'🔧', label:'Misc / Safety',         from:['Misc'] },
