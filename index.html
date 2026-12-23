@@ -6,43 +6,47 @@
 <title>G+ Gold Plus Command Center</title>
 <style>
   :root {
-    --gold: #B8972A;
-    --gold-light: #D4AF37;
-    --gold-dim: #7a6218;
-    --bg: #0f0f0f;
-    --bg2: #161616;
-    --bg3: #1e1e1e;
-    --bg4: #252525;
-    --border: #2a2a2a;
-    --border2: #333;
-    --text: #e8e8e8;
-    --text2: #999;
-    --text3: #666;
-    --red: #c0392b;
-    --red-dim: #7a1f16;
-    --green: #27ae60;
-    --green-dim: #1a6b3c;
-    --radius: 6px;
+    --gold: #7A5C08;        /* gold text on light backgrounds */
+    --gold-light: #6B4F04;  /* large figures, text on pale gold */
+    --gold-dim: #F4E7BF;    /* pale gold fills and borders */
+    --gold-solid: #C9A227;  /* brand gold: bars, underlines, main buttons */
+    --bg: #F4F4F1;
+    --bg1: #FFFFFF;
+    --bg2: #FFFFFF;
+    --bg3: #F6F5F1;
+    --bg4: #E9E8E3;
+    --card: #FFFFFF;
+    --border: #DEDCD4;
+    --border2: #C6C3B8;
+    --text: #1B1B1B;
+    --text1: #1B1B1B;
+    --text2: #43423E;
+    --text3: #5E5C55;
+    --red: #C0261C;
+    --red-dim: #FBE2DF;
+    --green: #1B7A43;
+    --green-dim: #DDF2E4;
+    --radius: 8px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; min-height: 100vh; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15.5px; min-height: 100vh; }
 
   /* ── Header ── */
   header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; align-items: center; gap: 16px; height: 52px; position: sticky; top: 0; z-index: 100; }
-  .logo { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
+  .logo { font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
   .logo span { opacity: .5; font-weight: 400; }
   .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-  .btn { background: transparent; border: 1px solid var(--border2); color: var(--text2); padding: 5px 12px; border-radius: var(--radius); cursor: pointer; font-size: 12px; transition: all .15s; }
+  .btn { background: transparent; border: 1px solid var(--border2); color: var(--text2); padding: 5px 12px; border-radius: var(--radius); cursor: pointer; font-size: 13.5px; transition: all .15s; }
   .btn:hover { border-color: var(--gold-dim); color: var(--gold); }
   .btn-gold { border-color: var(--gold-dim); color: var(--gold); }
   .btn-gold:hover { background: var(--gold-dim); color: #fff; }
 
   /* ── Nav tabs ── */
   nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; gap: 2px; overflow-x: auto; }
-  nav button { background: none; border: none; padding: 12px 16px; color: var(--text2); cursor: pointer; font-size: 13px; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .15s; display: flex; align-items: center; gap: 6px; }
+  nav button { background: none; border: none; padding: 12px 16px; color: var(--text2); cursor: pointer; font-size: 14.5px; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .15s; display: flex; align-items: center; gap: 6px; }
   nav button:hover { color: var(--text); }
   nav button.active { color: var(--gold); border-bottom-color: var(--gold); }
-  .badge { background: var(--bg4); color: var(--text3); font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+  .badge { background: var(--bg4); color: var(--text3); font-size: 12px; padding: 1px 6px; border-radius: 10px; }
   nav button.active .badge { background: var(--gold-dim); color: var(--gold-light); }
 
   /* ── Main panels ── */
@@ -52,23 +56,23 @@
 
   /* ── Section headers ── */
   .section-header { margin-bottom: 16px; }
-  .section-header h2 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-  .section-header p { font-size: 12px; color: var(--text3); line-height: 1.5; max-width: 700px; }
+  .section-header h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .section-header p { font-size: 13.5px; color: var(--text3); line-height: 1.5; max-width: 700px; }
 
   /* ── Cards / tables shared ── */
   .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
   .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-  .card-header h3 { font-size: 13px; font-weight: 600; }
-  .card-header p { font-size: 11px; color: var(--text3); margin-left: auto; }
+  .card-header h3 { font-size: 14.5px; font-weight: 600; }
+  .card-header p { font-size: 12.5px; color: var(--text3); margin-left: auto; }
 
   table { width: 100%; border-collapse: collapse; }
-  th { background: var(--bg3); color: var(--text3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; text-align: left; white-space: nowrap; position: sticky; top: 0; }
-  td { padding: 9px 12px; border-top: 1px solid var(--border); color: var(--text); font-size: 13px; vertical-align: middle; }
+  th { background: var(--bg3); color: var(--text3); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; text-align: left; white-space: nowrap; position: sticky; top: 0; }
+  td { padding: 9px 12px; border-top: 1px solid var(--border); color: var(--text); font-size: 14.5px; vertical-align: middle; }
   tr:hover td { background: var(--bg3); }
   .dot-gold { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; display: inline-block; }
-  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
-  .tag-red { background: var(--red-dim); color: #e07070; }
-  .tag-green { background: var(--green-dim); color: #6dcc95; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .tag-red { background: var(--red-dim); color: #B3221A; }
+  .tag-green { background: var(--green-dim); color: #17693A; }
   .tag-gold { background: var(--gold-dim); color: var(--gold-light); }
   .tag-grey { background: var(--bg4); color: var(--text2); }
   .progress { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; min-width: 80px; }
@@ -77,26 +81,26 @@
 
   /* ── Works overview ── */
   .legend { display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
-  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text3); }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text3); }
   .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
   .legend-dot.gold { background: var(--gold); }
   .legend-dot.red { background: var(--red); border: 1px solid var(--red); }
   .legend-dot.grey { background: var(--bg4); border: 1px solid var(--border2); }
   .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
-  .filter-btn { background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); padding: 4px 10px; border-radius: var(--radius); cursor: pointer; font-size: 12px; }
+  .filter-btn { background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); padding: 4px 10px; border-radius: var(--radius); cursor: pointer; font-size: 13.5px; }
   .filter-btn.active { border-color: var(--gold-dim); color: var(--gold); background: var(--gold-dim); }
 
   /* ── Gantt ── */
   .gantt-wrap { overflow-x: auto; }
   .gantt-grid { display: grid; min-width: 900px; }
   .gantt-header { display: flex; background: var(--bg3); border-bottom: 1px solid var(--border); }
-  .gantt-label { width: 220px; flex-shrink: 0; padding: 8px 12px; font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; }
+  .gantt-label { width: 220px; flex-shrink: 0; padding: 8px 12px; font-size: 12.5px; color: var(--text3); font-weight: 600; text-transform: uppercase; }
   .gantt-months { flex: 1; display: flex; }
-  .gantt-month { flex: 1; padding: 8px 4px; font-size: 11px; color: var(--text3); text-align: center; border-left: 1px solid var(--border); }
+  .gantt-month { flex: 1; padding: 8px 4px; font-size: 12.5px; color: var(--text3); text-align: center; border-left: 1px solid var(--border); }
   .gantt-row { display: flex; border-top: 1px solid var(--border); align-items: center; min-height: 40px; }
   .gantt-row:hover { background: var(--bg3); }
-  .gantt-row-label { width: 220px; flex-shrink: 0; padding: 8px 12px; font-size: 12px; color: var(--text); }
-  .gantt-row-label small { display: block; font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .gantt-row-label { width: 220px; flex-shrink: 0; padding: 8px 12px; font-size: 13.5px; color: var(--text); }
+  .gantt-row-label small { display: block; font-size: 12px; color: var(--text3); margin-top: 2px; }
   .gantt-bar-area { flex: 1; position: relative; height: 40px; display: flex; align-items: center; }
   .gantt-bar { position: absolute; height: 16px; border-radius: 3px; background: var(--bg4); border: 1px solid var(--border2); }
   .gantt-bar.gold { background: var(--gold-dim); border-color: var(--gold); }
@@ -106,134 +110,134 @@
   /* ── Constraint blocks ── */
   .constraint-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .constraint-block { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-  .constraint-block h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--gold-light); }
+  .constraint-block h4 { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; color: var(--gold-light); }
   .constraint-block ul { list-style: none; padding: 0; }
-  .constraint-block li { font-size: 12px; color: var(--text2); padding: 4px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .constraint-block li { font-size: 13.5px; color: var(--text2); padding: 4px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
   .constraint-block li:last-child { border-bottom: none; }
   .constraint-block li::before { content: '·'; color: var(--gold); margin-right: 6px; }
 
   /* ── Worker list ── */
   .worker-controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
-  .search-box { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 7px 12px; border-radius: var(--radius); font-size: 13px; width: 240px; outline: none; }
+  .search-box { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 7px 12px; border-radius: var(--radius); font-size: 14.5px; width: 240px; outline: none; }
   .search-box:focus { border-color: var(--gold-dim); }
   .search-box::placeholder { color: var(--text3); }
-  select.filter-select { background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); padding: 7px 10px; border-radius: var(--radius); font-size: 12px; outline: none; cursor: pointer; }
+  select.filter-select { background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); padding: 7px 10px; border-radius: var(--radius); font-size: 13.5px; outline: none; cursor: pointer; }
   select.filter-select:focus { border-color: var(--gold-dim); color: var(--text); }
-  .worker-count { margin-left: auto; font-size: 12px; color: var(--text3); }
-  .skill-pill { display: inline-block; background: var(--bg4); border: 1px solid var(--border2); color: var(--text3); font-size: 10px; padding: 1px 6px; border-radius: 3px; margin: 1px; white-space: nowrap; }
+  .worker-count { margin-left: auto; font-size: 13.5px; color: var(--text3); }
+  .skill-pill { display: inline-block; background: var(--bg4); border: 1px solid var(--border2); color: var(--text3); font-size: 12px; padding: 1px 6px; border-radius: 3px; margin: 1px; white-space: nowrap; }
   .skill-pill.has { background: var(--gold-dim); border-color: var(--gold-dim); color: var(--gold-light); }
-  .expiry-warn { color: #e07070; }
+  .expiry-warn { color: #B3221A; }
   .expiry-ok { color: var(--text2); }
-  .nat-header td { background: var(--bg3); color: var(--gold); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 6px 12px; }
+  .nat-header td { background: var(--bg3); color: var(--gold); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 6px 12px; }
   .nat-header td { border-top: 2px solid var(--gold-dim); }
   #worker-table-wrap { overflow-x: auto; }
   #worker-table th { cursor: pointer; user-select: none; }
   #worker-table th:hover { color: var(--text2); }
   #worker-table th.sort-asc::after { content: ' ↑'; color: var(--gold); }
   #worker-table th.sort-desc::after { content: ' ↓'; color: var(--gold); }
-  .no-results { text-align: center; padding: 40px; color: var(--text3); font-size: 13px; }
+  .no-results { text-align: center; padding: 40px; color: var(--text3); font-size: 14.5px; }
 
   /* ── Modal ── */
   .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; align-items: center; justify-content: center; }
   .modal-backdrop.open { display: flex; }
   .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px; padding: 24px; width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
-  .modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
   .modal-close { margin-left: auto; background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px; line-height: 1; }
   .modal-close:hover { color: var(--text); }
   .form-group { margin-bottom: 14px; }
-  .form-group label { display: block; font-size: 11px; color: var(--text3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
-  .form-group input, .form-group select, .form-group textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 8px 10px; border-radius: var(--radius); font-size: 13px; outline: none; }
+  .form-group label { display: block; font-size: 12.5px; color: var(--text3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 8px 10px; border-radius: var(--radius); font-size: 14.5px; outline: none; }
   .form-group input:focus, .form-group select:focus { border-color: var(--gold-dim); }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-  .btn-danger { border-color: var(--red-dim); color: #e07070; }
+  .btn-danger { border-color: var(--red-dim); color: #B3221A; }
   .btn-danger:hover { background: var(--red-dim); color: #fff; }
-  .section-divider { font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: .06em; margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--gold-dim); }
+  .section-divider { font-size: 12.5px; color: var(--gold); text-transform: uppercase; letter-spacing: .06em; margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--gold-dim); }
 
   /* ── Notice ── */
-  .notice { background: var(--bg3); border-left: 3px solid var(--gold-dim); padding: 10px 14px; border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; font-size: 12px; color: var(--text3); line-height: 1.6; }
+  .notice { background: var(--bg3); border-left: 3px solid var(--gold-dim); padding: 10px 14px; border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 16px; font-size: 13.5px; color: var(--text3); line-height: 1.6; }
 
   /* ── Important tab ── */
-  .alert-banner { background: #1a0a0a; border: 1px solid var(--red-dim); border-left: 4px solid var(--red); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .alert-banner { background: #FDF0EE; border: 1px solid var(--red-dim); border-left: 4px solid var(--red); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
   .alert-banner .alert-icon { font-size: 18px; flex-shrink: 0; }
-  .alert-banner .alert-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
-  .alert-banner .alert-text strong { color: #e07070; }
+  .alert-banner .alert-text { font-size: 14.5px; color: var(--text2); line-height: 1.5; }
+  .alert-banner .alert-text strong { color: #B3221A; }
   .expiry-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px; }
   .expiry-stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
   .expiry-stat .stat-num { font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
-  .expiry-stat .stat-num.red { color: #e07070; }
-  .expiry-stat .stat-num.orange { color: #e0a050; }
+  .expiry-stat .stat-num.red { color: #B3221A; }
+  .expiry-stat .stat-num.orange { color: #944E00; }
   .expiry-stat .stat-num.gold { color: var(--gold-light); }
-  .expiry-stat .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
-  .days-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
-  .days-pill.critical { background: #4a1010; color: #e07070; border: 1px solid var(--red-dim); }
-  .days-pill.warning { background: #3a2510; color: #e0a050; border: 1px solid #5a3a18; }
+  .expiry-stat .stat-label { font-size: 12.5px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+  .days-pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .days-pill.critical { background: #FBE2DF; color: #B3221A; border: 1px solid var(--red-dim); }
+  .days-pill.warning { background: #FDEBD3; color: #944E00; border: 1px solid #F0CFA0; }
   .days-pill.upcoming { background: var(--gold-dim); color: var(--gold-light); border: 1px solid var(--gold-dim); }
-  .imp-section-title { font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
-  .imp-section-title .imp-count { background: var(--red-dim); color: #e07070; font-size: 10px; padding: 1px 7px; border-radius: 10px; }
-  .imp-section-title .imp-count.orange { background: #3a2510; color: #e0a050; }
+  .imp-section-title { font-size: 13.5px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .imp-section-title .imp-count { background: var(--red-dim); color: #B3221A; font-size: 12px; padding: 1px 7px; border-radius: 10px; }
+  .imp-section-title .imp-count.orange { background: #FDEBD3; color: #944E00; }
   .imp-section-title .imp-count.gold { background: var(--gold-dim); color: var(--gold-light); }
-  #imp-badge { background: var(--red-dim) !important; color: #e07070 !important; margin-left: 4px; }
+  #imp-badge { background: var(--red-dim) !important; color: #B3221A !important; margin-left: 4px; }
   .acc-item { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
   .acc-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; cursor: pointer; user-select: none; transition: background .15s; }
   .acc-header:hover { background: var(--bg3); }
   .acc-left { display: flex; align-items: center; gap: 10px; }
-  .acc-icon { font-size: 15px; }
-  .acc-title { font-size: 14px; font-weight: 600; color: var(--text); }
-  .acc-badge { background: var(--red-dim); color: #e07070; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 10px; margin-left: 0; }
+  .acc-icon { font-size: 16px; }
+  .acc-title { font-size: 15.5px; font-weight: 600; color: var(--text); }
+  .acc-badge { background: var(--red-dim); color: #B3221A; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 10px; margin-left: 0; }
   .acc-right { display: flex; align-items: center; gap: 12px; }
-  .acc-meta { font-size: 12px; color: var(--text3); }
-  .acc-chevron { font-size: 12px; color: var(--text3); transition: transform .2s; display: inline-block; }
+  .acc-meta { font-size: 13.5px; color: var(--text3); }
+  .acc-chevron { font-size: 13.5px; color: var(--text3); transition: transform .2s; display: inline-block; }
   .acc-chevron.open { transform: rotate(90deg); color: var(--gold); }
   .acc-body { padding: 16px 18px 18px; border-top: 1px solid var(--border); }
 
   /* ── Quotation Tracker ── */
   .quot-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
   .quot-kpi { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; }
-  .quot-kpi.hl { border-color:var(--gold-dim); background:#13110a; }
-  .quot-kpi .kpi-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text3); margin-bottom:5px; }
+  .quot-kpi.hl { border-color:var(--gold-dim); background:#FDF8E8; }
+  .quot-kpi .kpi-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text3); margin-bottom:5px; }
   .quot-kpi .kpi-val { font-size:24px; font-weight:700; color:var(--gold-light); line-height:1; }
-  .quot-kpi .kpi-sub { font-size:11px; color:var(--text3); margin-top:3px; }
-  .quot-label { display:block; font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
-  .quot-input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:6px; color:var(--text); padding:8px 10px; font-size:13px; box-sizing:border-box; }
+  .quot-kpi .kpi-sub { font-size:12.5px; color:var(--text3); margin-top:3px; }
+  .quot-label { display:block; font-size:12.5px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
+  .quot-input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:6px; color:var(--text); padding:8px 10px; font-size:14.5px; box-sizing:border-box; }
   .quot-input:focus { outline:none; border-color:var(--gold-dim); }
   .quot-input option { background:var(--bg2); }
-  .qs-pending    { background:#1a1505; color:#d4ae4a; border:1px solid #3a2e10; border-radius:10px; padding:2px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
-  .qs-awarded    { background:var(--green-dim); color:#6dcc95; border:1px solid #1a4a30; border-radius:10px; padding:2px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
-  .qs-lost       { background:var(--red-dim); color:#e07070; border:1px solid #4a1010; border-radius:10px; padding:2px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
-  .qs-noresponse { background:#1a1520; color:#9a7aba; border:1px solid #3a2a50; border-radius:10px; padding:2px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
-  .qs-withdrawn  { background:#1a1a1a; color:#777; border:1px solid #333; border-radius:10px; padding:2px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
-  .quot-followup-due { color:#e07070; font-weight:700; }
-  .quot-followup-soon { color:#e0a050; font-weight:600; }
-  .quot-margin-good { color:#6dcc95; font-weight:600; }
-  .quot-margin-low  { color:#e0a050; font-weight:600; }
-  .quot-margin-bad  { color:#e07070; font-weight:600; }
+  .qs-pending    { background:#FDF6DD; color:#6B4F04; border:1px solid #E6D08A; border-radius:10px; padding:2px 9px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+  .qs-awarded    { background:var(--green-dim); color:#17693A; border:1px solid #B5DFC5; border-radius:10px; padding:2px 9px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+  .qs-lost       { background:var(--red-dim); color:#B3221A; border:1px solid #FBE2DF; border-radius:10px; padding:2px 9px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+  .qs-noresponse { background:#F0E8F8; color:#6A3F96; border:1px solid #D6C3EA; border-radius:10px; padding:2px 9px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+  .qs-withdrawn  { background:#EFEEEA; color:#5E5C55; border:1px solid #C6C3B8; border-radius:10px; padding:2px 9px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+  .quot-followup-due { color:#B3221A; font-weight:700; }
+  .quot-followup-soon { color:#944E00; font-weight:600; }
+  .quot-margin-good { color:#17693A; font-weight:600; }
+  .quot-margin-low  { color:#944E00; font-weight:600; }
+  .quot-margin-bad  { color:#B3221A; font-weight:600; }
 
   /* ── Overheads tab ── */
   .oh-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
   .oh-kpi { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
-  .oh-kpi .kpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 6px; }
+  .oh-kpi .kpi-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 6px; }
   .oh-kpi .kpi-val { font-size: 26px; font-weight: 700; color: var(--gold-light); line-height: 1; }
-  .oh-kpi .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
-  .oh-kpi.highlight { border-color: var(--gold-dim); background: #13110a; }
+  .oh-kpi .kpi-sub { font-size: 12.5px; color: var(--text3); margin-top: 4px; }
+  .oh-kpi.highlight { border-color: var(--gold-dim); background: #FDF8E8; }
   .oh-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
   @media (max-width: 780px) { .oh-two-col { grid-template-columns: 1fr; } }
-  .oh-subhead { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .oh-subhead { font-size: 12.5px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
   .oh-cat-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
   .oh-cat-row:last-child { border-bottom: none; }
   .oh-cat-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-  .oh-cat-name { flex: 1; font-size: 13px; color: var(--text); }
-  .oh-cat-amt { font-size: 13px; font-weight: 600; color: var(--text); min-width: 90px; text-align: right; }
-  .oh-cat-pct { font-size: 11px; color: var(--text3); min-width: 42px; text-align: right; }
+  .oh-cat-name { flex: 1; font-size: 14.5px; color: var(--text); }
+  .oh-cat-amt { font-size: 14.5px; font-weight: 600; color: var(--text); min-width: 90px; text-align: right; }
+  .oh-cat-pct { font-size: 12.5px; color: var(--text3); min-width: 42px; text-align: right; }
   .oh-bar-wrap { flex: 1; max-width: 120px; }
   .oh-bar { height: 5px; border-radius: 2px; }
-  .oh-detail-table td { font-size: 12px; }
+  .oh-detail-table td { font-size: 13.5px; }
   .oh-detail-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-  .oh-detail-table tr.subtotal td { font-weight: 700; color: var(--gold-light); background: var(--bg3); font-size: 12px; }
-  .oh-loan-pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 8px; }
-  .oh-loan-pill.ok { background: var(--green-dim); color: #6dcc95; }
-  .oh-loan-pill.warn { background: #3a2510; color: #e0a050; }
-  .oh-loan-pill.expired { background: var(--red-dim); color: #e07070; }
+  .oh-detail-table tr.subtotal td { font-weight: 700; color: var(--gold-light); background: var(--bg3); font-size: 13.5px; }
+  .oh-loan-pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 8px; }
+  .oh-loan-pill.ok { background: var(--green-dim); color: #17693A; }
+  .oh-loan-pill.warn { background: #FDEBD3; color: #944E00; }
+  .oh-loan-pill.expired { background: var(--red-dim); color: #B3221A; }
 
   @media (max-width: 600px) {
     header { padding: 0 12px; }
@@ -246,20 +250,64 @@
   .vehicle-header { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; transition: background .15s; }
   .vehicle-header:hover { background: var(--bg3); }
   .vehicle-icon { font-size: 22px; }
-  .vehicle-name { font-size: 14px; font-weight: 600; flex: 1; }
-  .vehicle-status { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
-  .status-moving { background: rgba(39,174,96,.15); color: #6dcc95; }
+  .vehicle-name { font-size: 15.5px; font-weight: 600; flex: 1; }
+  .vehicle-status { font-size: 12.5px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .status-moving { background: rgba(39,174,96,.15); color: #17693A; }
   .status-idle   { background: rgba(212,175,55,.15); color: var(--gold); }
-  .status-base   { background: rgba(39,174,96,.25); color: #6dcc95; border: 1px solid #27AE60; }
+  .status-base   { background: rgba(39,174,96,.25); color: #17693A; border: 1px solid #27AE60; }
   .status-offline{ background: var(--bg3); color: var(--text3); }
   .vehicle-body { display: none; padding: 14px 18px 18px; border-top: 1px solid var(--border); }
   .vehicle-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
   .vehicle-meta-item { background: var(--bg3); border-radius: 6px; padding: 10px 14px; }
-  .vehicle-meta-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-  .vehicle-meta-val { font-size: 14px; font-weight: 600; color: var(--text); }
-  .trip-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .vehicle-meta-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .vehicle-meta-val { font-size: 15.5px; font-weight: 600; color: var(--text); }
+  .trip-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
   .trip-row:last-child { border-bottom: none; }
 
+
+  /* ── Light theme (Dec 2026) ── */
+  body { font-size: 15px; line-height: 1.45; }
+  header { background: #141414; border-bottom: 3px solid var(--gold-solid); height: 58px; }
+  .logo { font-size: 14px; color: #E3BE4B; }
+  .logo span { opacity: 1; color: #fff; }
+  header .btn { background: transparent; color: #EDEDED; border-color: #5A5A5A; }
+  header .btn:hover { color: #fff; border-color: #fff; background: #2B2B2B; }
+  header .btn-gold { background: var(--gold-solid); border-color: var(--gold-solid); color: #141414; font-weight: 600; }
+  header .btn-gold:hover { background: #E3BE4B; border-color: #E3BE4B; color: #141414; }
+  .btn { background: #fff; padding: 7px 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--gold-solid); }
+  .btn-gold { border-color: var(--gold-solid); font-weight: 600; }
+  .btn-gold:hover { background: var(--gold-dim); color: var(--gold-light); }
+  .btn-danger { border-color: #E3A9A4; }
+  .btn-danger:hover { background: var(--red); }
+  nav { flex-wrap: wrap; padding: 0 12px; }
+  nav button { padding: 12px 10px; font-size: 14px; border-bottom-width: 3px; }
+  nav button:hover { background: var(--bg3); }
+  nav button.active { color: var(--text); font-weight: 700; border-bottom-color: var(--gold-solid); }
+  main { padding: 24px 20px 40px; }
+  .section-header p { max-width: 820px; }
+  .card, .acc-item, .oh-kpi, .quot-kpi, .expiry-stat, .vehicle-card { box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .oh-kpi.highlight, .quot-kpi.hl { border-color: var(--gold-solid); }
+  th { letter-spacing: .02em; color: var(--text2); border-bottom: 1px solid var(--border2); }
+  td { padding: 11px 12px; }
+  .filter-btn.active { border-color: var(--gold-solid); font-weight: 600; }
+  #worker-table-wrap { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+  .legend-dot.gold, .dot-gold, .progress-fill { background: var(--gold-solid); }
+  .gantt-bar.gold { background: var(--gold-solid); border-color: var(--gold-solid); }
+  .notice, .section-divider { border-color: var(--gold-solid); }
+  .search-box:focus, .quot-input:focus, .form-group input:focus, .form-group select:focus, select.filter-select:focus { border-color: var(--gold-solid); }
+  .days-pill.critical { border-color: #E9B1AC; }
+  .days-pill.upcoming { border-color: #E3CE8C; }
+  .modal-backdrop { background: rgba(0,0,0,.5); }
+  .skill-pill:not(.has) { background: #fff; border-color: var(--border); }
+  .skill-pill.has { font-weight: 600; border-color: #E3CE8C; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-solid); outline-offset: 2px; }
+  @media (max-width: 760px) {
+    header { height: auto; flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+    .header-right { margin-left: 0; flex-wrap: wrap; }
+    nav { flex-wrap: nowrap; }
+    main { padding: 14px 12px 32px; }
+  }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -486,7 +534,7 @@
   <div class="acc-item" id="acc-gst" style="display:none">
     <div class="acc-header" onclick="toggleAccordion('gst')">
       <div class="acc-left"><span class="acc-icon">📋</span><span class="acc-title">GST Quarterly Return Due</span></div>
-      <div class="acc-right"><span id="gst-summary" class="acc-summary"></span><span id="gst-badge" style="display:none;background:#2a1a4a;color:#b090e0;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:500">1</span><span class="acc-chevron">›</span></div>
+      <div class="acc-right"><span id="gst-summary" class="acc-summary"></span><span id="gst-badge" style="display:none;background:#EBE0F8;color:#5B2F91;padding:2px 7px;border-radius:10px;font-size:12.5px;font-weight:500">1</span><span class="acc-chevron">›</span></div>
     </div>
     <div class="acc-body" id="gst-body"></div>
   </div>
@@ -500,7 +548,7 @@
       </div>
       <div class="acc-right">
         <span id="progress-summary" class="acc-summary"></span>
-        <span id="progress-badge" style="display:none;background:#4a2800;color:#e0a050;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:500"></span>
+        <span id="progress-badge" style="display:none;background:#FDEBD3;color:#944E00;padding:2px 7px;border-radius:10px;font-size:12.5px;font-weight:500"></span>
         <span class="acc-chevron">›</span>
       </div>
     </div>
@@ -508,18 +556,18 @@
   </div>
 
 
-  <div style="margin-top:2rem;padding:1rem 1.25rem;background:var(--color-background-secondary,#1a1a1a);border:0.5px solid var(--color-border-tertiary,#2a2a2a);border-radius:8px;font-size:12px;color:var(--color-text-secondary,#888)">
-    <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;color:var(--color-text-tertiary,#666)">What's monitored in this section</div>
+  <div style="margin-top:2rem;padding:1rem 1.25rem;background:var(--color-background-secondary,#EFEEEA);border:0.5px solid var(--color-border-tertiary,#DEDCD4);border-radius:8px;font-size:13.5px;color:var(--color-text-secondary,#43423E)">
+    <div style="font-size:12.5px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;color:var(--color-text-tertiary,#5E5C55)">What's monitored in this section</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px">
-      <div>&#10003; Work permit expiry <span style="opacity:.5">(within 4 months)</span></div>
-      <div>&#10003; Coretrade eligibility <span style="opacity:.5">(eligible now)</span></div>
-      <div>&#10003; COE expiry <span style="opacity:.5">(within 6 months)</span></div>
-      <div>&#10003; Vehicle insurance <span style="opacity:.5">(within 2 months)</span></div>
-      <div>&#10003; Road tax <span style="opacity:.5">(within 2 months)</span></div>
-      <div>&#10003; BCA licence <span style="opacity:.5">(within 3 months)</span></div>
-      <div>&#10003; Workmen's injury insurance <span style="opacity:.5">(within 2 months)</span></div>
-      <div>&#10003; Progress claims <span style="opacity:.5">(7 days before month-end · progress payment projects only)</span></div>
-      <div>&#10003; GST quarterly return <span style="opacity:.5">(3 weeks before Mar / Jun / Sep / Dec quarter-end)</span></div>
+      <div>&#10003; Work permit expiry <span style="opacity:.85">(within 4 months)</span></div>
+      <div>&#10003; Coretrade eligibility <span style="opacity:.85">(eligible now)</span></div>
+      <div>&#10003; COE expiry <span style="opacity:.85">(within 6 months)</span></div>
+      <div>&#10003; Vehicle insurance <span style="opacity:.85">(within 2 months)</span></div>
+      <div>&#10003; Road tax <span style="opacity:.85">(within 2 months)</span></div>
+      <div>&#10003; BCA licence <span style="opacity:.85">(within 3 months)</span></div>
+      <div>&#10003; Workmen's injury insurance <span style="opacity:.85">(within 2 months)</span></div>
+      <div>&#10003; Progress claims <span style="opacity:.85">(7 days before month-end · progress payment projects only)</span></div>
+      <div>&#10003; GST quarterly return <span style="opacity:.85">(3 weeks before Mar / Jun / Sep / Dec quarter-end)</span></div>
     </div>
   </div>
 
@@ -530,7 +578,7 @@
   <div class="section-header"><h2>Subcontractor Directory</h2><p>Track subcontractors by trade, contact, and reliability. Saved in your browser.</p></div>
   <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
     <button class="btn btn-gold" onclick="openSubconModal()">+ Add Subcontractor</button>
-    <select id="subcon-filter-trade" onchange="renderSubcons()" style="padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px">
+    <select id="subcon-filter-trade" onchange="renderSubcons()" style="padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px">
       <option value="">All trades</option><option>ACMV</option><option>Civil</option><option>Electrical</option>
       <option>Plumbing</option><option>Carpentry</option><option>Tiling</option><option>Painting</option>
       <option>Waterproofing</option><option>Scaffolding</option><option>Fire Safety</option><option>Structural Steel</option><option>Others</option>
@@ -540,31 +588,31 @@
 </div>
 <div id="subcon-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center">
   <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;width:90%;max-width:500px;max-height:90vh;overflow-y:auto">
-    <h3 style="margin-bottom:16px;font-size:15px" id="subcon-modal-title">Add Subcontractor</h3>
+    <h3 style="margin-bottom:16px;font-size:16px" id="subcon-modal-title">Add Subcontractor</h3>
     <div style="display:grid;gap:12px">
-      <input id="sc-name" placeholder="Company name" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;width:100%">
-      <select id="sc-trade" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px">
+      <input id="sc-name" placeholder="Company name" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px;width:100%">
+      <select id="sc-trade" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px">
         <option value="">Select trade</option><option>ACMV</option><option>Civil</option><option>Electrical</option>
         <option>Plumbing</option><option>Carpentry</option><option>Tiling</option><option>Painting</option>
         <option>Waterproofing</option><option>Scaffolding</option><option>Fire Safety</option><option>Structural Steel</option><option>Others</option>
       </select>
-      <input id="sc-contact" placeholder="Contact person" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;width:100%">
-      <input id="sc-phone" placeholder="Phone number" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;width:100%">
-      <input id="sc-projects" placeholder="Past projects (e.g. Kwong Min Rd, Tuas Loop)" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;width:100%">
-      <div><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:6px">Reliability rating</label>
+      <input id="sc-contact" placeholder="Contact person" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px;width:100%">
+      <input id="sc-phone" placeholder="Phone number" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px;width:100%">
+      <input id="sc-projects" placeholder="Past projects (e.g. Kwong Min Rd, Tuas Loop)" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px;width:100%">
+      <div><label style="font-size:13.5px;color:var(--text2);display:block;margin-bottom:6px">Reliability rating</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap" id="sc-rating-btns">
-          <button onclick="setRating(1)" class="rating-btn" data-r="1" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:12px;cursor:pointer">★ Poor</button>
-          <button onclick="setRating(2)" class="rating-btn" data-r="2" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:12px;cursor:pointer">★★ OK</button>
-          <button onclick="setRating(3)" class="rating-btn" data-r="3" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:12px;cursor:pointer">★★★ Good</button>
-          <button onclick="setRating(4)" class="rating-btn" data-r="4" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:12px;cursor:pointer">★★★★ Excellent</button>
+          <button onclick="setRating(1)" class="rating-btn" data-r="1" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:13.5px;cursor:pointer">★ Poor</button>
+          <button onclick="setRating(2)" class="rating-btn" data-r="2" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:13.5px;cursor:pointer">★★ OK</button>
+          <button onclick="setRating(3)" class="rating-btn" data-r="3" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:13.5px;cursor:pointer">★★★ Good</button>
+          <button onclick="setRating(4)" class="rating-btn" data-r="4" style="padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:13.5px;cursor:pointer">★★★★ Excellent</button>
         </div>
         <input type="hidden" id="sc-rating" value="0">
       </div>
-      <textarea id="sc-notes" placeholder="Notes (pricing, special skills, payment terms...)" rows="3" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;width:100%;resize:vertical"></textarea>
+      <textarea id="sc-notes" placeholder="Notes (pricing, special skills, payment terms...)" rows="3" style="padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:14.5px;width:100%;resize:vertical"></textarea>
     </div>
     <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end">
-      <button onclick="closeSubconModal()" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer">Cancel</button>
-      <button onclick="saveSubcon()" style="padding:8px 16px;border-radius:6px;border:none;background:#D4AF37;color:#000;font-size:13px;font-weight:500;cursor:pointer">Save</button>
+      <button onclick="closeSubconModal()" style="padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:14.5px;cursor:pointer">Cancel</button>
+      <button onclick="saveSubcon()" style="padding:8px 16px;border-radius:6px;border:none;background:var(--gold-solid);color:#000;font-size:14.5px;font-weight:500;cursor:pointer">Save</button>
     </div>
   </div>
 </div>
@@ -576,19 +624,19 @@
     <p>Live from your Google Sheets Costs file. Lowest-cost supplier highlighted in green for each item. Use this for quotation pricing and procurement decisions.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-    <button class="btn btn-gold" onclick="loadCostsSheet(true)" style="font-size:12px">↻ Refresh from Google Sheets</button>
-    <span id="costs-sheet-sync" style="font-size:11px;color:var(--text3)">Loading…</span>
-    <a href="https://docs.google.com/spreadsheets/d/1qQw_1nwVXNFdDvhkZ90zqwGfT7NcjviEBC_3qj2jlpU/edit" target="_blank" class="btn" style="font-size:11px">Open Sheet ↗</a>
+    <button class="btn btn-gold" onclick="loadCostsSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
+    <span id="costs-sheet-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
+    <a href="https://docs.google.com/spreadsheets/d/1qQw_1nwVXNFdDvhkZ90zqwGfT7NcjviEBC_3qj2jlpU/edit" target="_blank" class="btn" style="font-size:12.5px">Open Sheet ↗</a>
   </div>
   <div class="acc-item" style="margin-bottom:16px">
     <div style="padding:14px 16px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg2)">
-      <div style="font-weight:600;font-size:13px;margin-bottom:4px">Find suppliers for a materials list</div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Paste or type the materials needed for a site — one per line — and this looks up the cheapest recorded supplier for each, across every trade.</div>
-      <input id="costs-lookup-sitename" type="text" placeholder="Site / project name (optional, shows on the PDF)" style="width:100%;background:var(--bg1);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:7px 10px;font-size:12px;font-family:inherit;margin-bottom:8px">
-      <textarea id="costs-lookup-input" rows="4" placeholder="e.g.&#10;PVC Electrical Tape&#10;Fire Extinguisher 4kg&#10;Concrete Grade 40&#10;18mm Plywood" style="width:100%;background:var(--bg1);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 10px;font-size:12px;font-family:inherit;resize:vertical"></textarea>
+      <div style="font-weight:600;font-size:14.5px;margin-bottom:4px">Find suppliers for a materials list</div>
+      <div style="font-size:12.5px;color:var(--text3);margin-bottom:10px">Paste or type the materials needed for a site — one per line — and this looks up the cheapest recorded supplier for each, across every trade.</div>
+      <input id="costs-lookup-sitename" type="text" placeholder="Site / project name (optional, shows on the PDF)" style="width:100%;background:var(--bg1);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:7px 10px;font-size:13.5px;font-family:inherit;margin-bottom:8px">
+      <textarea id="costs-lookup-input" rows="4" placeholder="e.g.&#10;PVC Electrical Tape&#10;Fire Extinguisher 4kg&#10;Concrete Grade 40&#10;18mm Plywood" style="width:100%;background:var(--bg1);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 10px;font-size:13.5px;font-family:inherit;resize:vertical"></textarea>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-gold" style="font-size:12px" onclick="runCostsLookup()">Find Suppliers</button>
-        <button class="btn" id="costs-lookup-pdf-btn" style="font-size:12px;display:none" onclick="exportLookupPDF()">⬇ Download as PDF</button>
+        <button class="btn btn-gold" style="font-size:13.5px" onclick="runCostsLookup()">Find Suppliers</button>
+        <button class="btn" id="costs-lookup-pdf-btn" style="font-size:13.5px;display:none" onclick="exportLookupPDF()">⬇ Download as PDF</button>
       </div>
       <div id="costs-lookup-results" style="margin-top:12px"></div>
     </div>
@@ -617,7 +665,7 @@
     <button class="filter-btn" onclick="setQuotFilter('archived',this)">Archived (removed from sheet)</button>
     <div style="flex:1"></div>
     <button class="btn" onclick="loadQuotations(true)">↻ Refresh from Google Sheets</button>
-    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit" target="_blank" class="btn btn-gold" style="font-size:12px">Open Sheet ↗</a>
+    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit" target="_blank" class="btn btn-gold" style="font-size:13.5px">Open Sheet ↗</a>
   </div>
 
   <!-- Table -->
@@ -638,7 +686,7 @@
     </div>
   </div>
   <div class="notice" id="quot-notice" style="display:none">No quotations found in the sheet yet.</div>
-  <div class="notice" style="font-size:11px;color:var(--text3);margin-top:8px">Read-only — add or edit quotations directly in the Google Sheet's "Quotation" tab. Columns expected: Quotation List, Client, Project Value, Quotation Date, (blank), Confirmation, Accepted, Rejected, No Response. Mark a column "Y" to set that flag — Rejected takes priority over No Response, which takes priority over Accepted/Confirmation. A blank cell in any of these columns just means that flag hasn't been set. Once a quotation shows Confirmed or Rejected, it's recorded in a separate "Quotation History" tab in this same spreadsheet — so Confirmed Value, Win Rate, and Rejected count keep counting it under "Archived" even after you delete the original row. This is shared across every device, unlike a browser-only cache. Use the Archived filter to see what's being carried forward. <strong>One-time setup required:</strong> deploy the included Apps Script Web App and paste its URL into <code>QUOT_HISTORY_APPSCRIPT_URL</code> in index.html — see the comments at the top of that script for exact steps.</div>
+  <div class="notice" style="font-size:12.5px;color:var(--text3);margin-top:8px">Read-only — add or edit quotations directly in the Google Sheet's "Quotation" tab. Columns expected: Quotation List, Client, Project Value, Quotation Date, (blank), Confirmation, Accepted, Rejected, No Response. Mark a column "Y" to set that flag — Rejected takes priority over No Response, which takes priority over Accepted/Confirmation. A blank cell in any of these columns just means that flag hasn't been set. Once a quotation shows Confirmed or Rejected, it's recorded in a separate "Quotation History" tab in this same spreadsheet — so Confirmed Value, Win Rate, and Rejected count keep counting it under "Archived" even after you delete the original row. This is shared across every device, unlike a browser-only cache. Use the Archived filter to see what's being carried forward. <strong>One-time setup required:</strong> deploy the included Apps Script Web App and paste its URL into <code>QUOT_HISTORY_APPSCRIPT_URL</code> in index.html — see the comments at the top of that script for exact steps.</div>
 </div>
 
 <div class="panel active" id="panel-works">
@@ -705,8 +753,8 @@
 
   <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
     <button class="btn btn-gold" onclick="loadSheetData(true)">↻ Refresh from Google Sheets</button>
-    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit" target="_blank" class="btn" style="font-size:12px">Open Sheet ↗</a>
-    <span id="works-last-updated" style="font-size:11px;color:var(--text3)"></span>
+    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit" target="_blank" class="btn" style="font-size:13.5px">Open Sheet ↗</a>
+    <span id="works-last-updated" style="font-size:12.5px;color:var(--text3)"></span>
   </div>
   <div class="notice" style="margin-top:12px">Live data from Google Sheets Project List. Read-only — edit directly in the sheet. Last sync shown above.</div>
 </div>
@@ -731,7 +779,7 @@
     <p>Each project is a collapsible toggle — click to expand and see its activity Gantt, fetched live from its linked Google Sheet. Sheets must be shared (Anyone with link can view). Link a sheet by editing a project and pasting its Sheet ID.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-    <button class="btn btn-gold" onclick="renderSchedule()" style="font-size:12px">↻ Refresh All</button>
+    <button class="btn btn-gold" onclick="renderSchedule()" style="font-size:13.5px">↻ Refresh All</button>
     <div class="legend" style="margin:0">
       <div class="legend-item"><div class="legend-dot gold"></div> Active bar</div>
       <div class="legend-item" style="gap:4px"><div style="width:16px;height:2px;background:var(--red)"></div> Today</div>
@@ -750,22 +798,22 @@
     <p>Live from the Deployment Log sheet. Submitted by supervisors on site via the Deployment Form. Read-only — edit directly in the sheet.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-    <button class="btn btn-gold" onclick="loadDeployments(true)" style="font-size:12px">↻ Refresh</button>
-    <input class="search-box" type="text" id="deploy-search" placeholder="Search worker, site, trade…" oninput="filterDeployments()" style="max-width:220px;padding:7px 12px;font-size:12px">
-    <select id="deploy-site-filter" onchange="filterDeployments()" style="background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:6px;font-size:12px;outline:none">
+    <button class="btn btn-gold" onclick="loadDeployments(true)" style="font-size:13.5px">↻ Refresh</button>
+    <input class="search-box" type="text" id="deploy-search" placeholder="Search worker, site, trade…" oninput="filterDeployments()" style="max-width:220px;padding:7px 12px;font-size:13.5px">
+    <select id="deploy-site-filter" onchange="filterDeployments()" style="background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:6px;font-size:13.5px;outline:none">
       <option value="">All sites</option>
     </select>
-    <select id="deploy-trade-filter" onchange="filterDeployments()" style="background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:6px;font-size:12px;outline:none">
+    <select id="deploy-trade-filter" onchange="filterDeployments()" style="background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:6px;font-size:13.5px;outline:none">
       <option value="">All trades</option>
     </select>
-    <select id="deploy-date-filter" onchange="filterDeployments()" style="background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:6px;font-size:12px;outline:none">
+    <select id="deploy-date-filter" onchange="filterDeployments()" style="background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:6px;font-size:13.5px;outline:none">
       <option value="">All dates</option>
       <option value="today">Today</option>
       <option value="week">This week</option>
       <option value="month">This month</option>
     </select>
-    <span id="deploy-sync" style="font-size:11px;color:var(--text3)"></span>
-    <a id="deploy-sheet-link" href="#" target="_blank" class="btn" style="font-size:11px;margin-left:auto">Open Sheet ↗</a>
+    <span id="deploy-sync" style="font-size:12.5px;color:var(--text3)"></span>
+    <a id="deploy-sheet-link" href="#" target="_blank" class="btn" style="font-size:12.5px;margin-left:auto">Open Sheet ↗</a>
   </div>
 
   <!-- KPI strip -->
@@ -789,7 +837,7 @@
           </tr>
         </thead>
         <tbody id="deploy-body">
-          <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3);font-size:13px">Loading deployment records…</td></tr>
+          <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3);font-size:14.5px">Loading deployment records…</td></tr>
         </tbody>
       </table>
     </div>
@@ -805,8 +853,8 @@
     <p>Live vehicle locations, trip history and status from TrackSolid Pro. Vehicles within 700m of 47 Tuas View Loop are shown as At Base.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-    <button class="btn btn-gold" onclick="loadFleet()" style="font-size:12px">↻ Refresh</button>
-    <span id="fleet-sync" style="font-size:11px;color:var(--text3)"></span>
+    <button class="btn btn-gold" onclick="loadFleet()" style="font-size:13.5px">↻ Refresh</button>
+    <span id="fleet-sync" style="font-size:12.5px;color:var(--text3)"></span>
   </div>
 
   <!-- KPI strip -->
@@ -829,7 +877,7 @@
 
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
     <button class="btn" onclick="loadPayments(true)">↻ Refresh from Google Sheets</button>
-    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit" target="_blank" class="btn btn-gold" style="font-size:12px">Open Sheet ↗</a>
+    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit" target="_blank" class="btn btn-gold" style="font-size:13.5px">Open Sheet ↗</a>
   </div>
 
   <div class="card">
@@ -848,7 +896,7 @@
     </div>
   </div>
   <div class="notice" id="pay-notice" style="display:none">No completed projects with outstanding balances — everything's been billed and received.</div>
-  <div class="notice" style="font-size:11px;color:var(--text3);margin-top:8px">
+  <div class="notice" style="font-size:12.5px;color:var(--text3);margin-top:8px">
     A project is flagged outstanding if Billed or Received is marked "N" (not yet billed / not yet received), or if no Project Value is recorded but the project hasn't been confirmed as fully billed and received.
     Read-only — edit Billed/Received status directly in the Completed Projects tab. This is a starting point; exact outstanding $ amounts will be more accurate once the sheet tracks billed/received figures rather than Y/N flags.
   </div>
@@ -878,9 +926,9 @@
     <p>Gold Plus Construction Pte Ltd — Workers Name List. Work permit expiry dates highlighted in red if within 90 days. Skill columns show certified trades.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-    <button class="btn btn-gold" onclick="loadWorkerSheet(true)" style="font-size:12px">↻ Refresh from Google Sheets</button>
-    <span id="worker-sheet-sync" style="font-size:11px;color:var(--text3)">Loading…</span>
-    <a href="https://docs.google.com/spreadsheets/d/1bTvoD5ulZgoO1qEEqiQPSJKD1qh7ZFNqX2Arbps1k4M/edit" target="_blank" class="btn" style="font-size:11px">Open Sheet ↗</a>
+    <button class="btn btn-gold" onclick="loadWorkerSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
+    <span id="worker-sheet-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
+    <a href="https://docs.google.com/spreadsheets/d/1bTvoD5ulZgoO1qEEqiQPSJKD1qh7ZFNqX2Arbps1k4M/edit" target="_blank" class="btn" style="font-size:12.5px">Open Sheet ↗</a>
   </div>
   <div class="worker-controls">
     <input class="search-box" type="text" id="worker-search" placeholder="Search name, FIN, WP no…" oninput="filterWorkers()">
@@ -941,21 +989,21 @@
     <p>Fixed monthly costs for Gold Plus Construction. Live from Google Sheets. Use these figures to set minimum project margins and price labour recovery correctly. All figures in SGD.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-    <button class="btn btn-gold" onclick="loadOverheadSheet(true)" style="font-size:12px">↻ Refresh from Google Sheets</button>
-    <span id="overhead-sheet-sync" style="font-size:11px;color:var(--text3)">Loading…</span>
-    <a href="https://docs.google.com/spreadsheets/d/1WW7iZ2HfiNsNqR9Ikuk1LgRfQD32UD_Vi7pdL5Hehf0/edit" target="_blank" class="btn" style="font-size:11px">Open Sheet ↗</a>
+    <button class="btn btn-gold" onclick="loadOverheadSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
+    <span id="overhead-sheet-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
+    <a href="https://docs.google.com/spreadsheets/d/1WW7iZ2HfiNsNqR9Ikuk1LgRfQD32UD_Vi7pdL5Hehf0/edit" target="_blank" class="btn" style="font-size:12.5px">Open Sheet ↗</a>
   </div>
   <!-- Levy fix banner (hidden until a live mismatch is detected) -->
-  <div id="levy-fix-banner" style="display:none;background:#1a1505;border:1px solid #3a2e10;border-radius:8px;padding:14px 16px;margin-bottom:16px;align-items:center;gap:16px;flex-wrap:wrap">
+  <div id="levy-fix-banner" style="display:none;background:#FDF6DD;border:1px solid #E6D08A;border-radius:8px;padding:14px 16px;margin-bottom:16px;align-items:center;gap:16px;flex-wrap:wrap">
     <div style="flex:1;min-width:200px">
-      <div style="font-size:12px;font-weight:700;color:#d4ae4a;margin-bottom:3px">⚠ Levy Correction Pending</div>
-      <div id="levy-fix-title-text" style="font-size:11px;color:var(--text3)"></div>
-      <div id="levy-fix-saving-text" style="font-size:11px;color:var(--text3)"></div>
+      <div style="font-size:13.5px;font-weight:700;color:#6B4F04;margin-bottom:3px">⚠ Levy Correction Pending</div>
+      <div id="levy-fix-title-text" style="font-size:12.5px;color:var(--text3)"></div>
+      <div id="levy-fix-saving-text" style="font-size:12.5px;color:var(--text3)"></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
-      <button id="levy-fix-btn" class="btn btn-gold" onclick="applyLevyFix()" style="font-size:12px;white-space:nowrap">Apply Fix to Google Sheets</button>
-      <span id="levy-fix-status" style="font-size:11px"></span>
-      <button onclick="document.getElementById('levy-fix-banner').style.display='none'" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1">✕</button>
+      <button id="levy-fix-btn" class="btn btn-gold" onclick="applyLevyFix()" style="font-size:13.5px;white-space:nowrap">Apply Fix to Google Sheets</button>
+      <span id="levy-fix-status" style="font-size:12.5px"></span>
+      <button onclick="document.getElementById('levy-fix-banner').style.display='none'" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;line-height:1">✕</button>
     </div>
   </div>
 
@@ -1010,7 +1058,7 @@
         <tbody id="oh-wage-body"></tbody>
       </table>
     </div>
-    <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)">
+    <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text3)">
       Levy & security bond applies to foreign workers (WP holders). CPF applies to Singapore Citizens & PRs.
     </div>
   </div>
@@ -1224,21 +1272,21 @@ function renderWorks() {
   const b = document.getElementById('works-body');
   b.innerHTML = list.map(p => {
     const slip = p.slip>0 ? `<span class="tag tag-red">+${p.slip}d</span>` : p.slip<0 ? `<span class="tag tag-green">${p.slip}d</span>` : `<span class="tag tag-grey">0</span>`;
-    const pctBar = `<div class="progress"><div class="progress-fill${p.slip>3?' red':''}" style="width:${p.pct}%"></div></div><span style="font-size:11px;color:var(--text3);margin-left:6px">${p.pct}%</span>`;
+    const pctBar = `<div class="progress"><div class="progress-fill${p.slip>3?' red':''}" style="width:${p.pct}%"></div></div><span style="font-size:12.5px;color:var(--text3);margin-left:6px">${p.pct}%</span>`;
     const cp = p.critical ? `<span class="dot-gold" title="Critical path"></span>` : '';
     const schedBtn = p.scheduleSheetId
-      ? `<a href="https://docs.google.com/spreadsheets/d/${p.scheduleSheetId}/edit" target="_blank" onclick="event.stopPropagation()" class="btn" style="font-size:10px;padding:3px 8px;white-space:nowrap">📋 Schedule</a>`
-      : `<span style="font-size:10px;color:var(--text3)">—</span>`;
+      ? `<a href="https://docs.google.com/spreadsheets/d/${p.scheduleSheetId}/edit" target="_blank" onclick="event.stopPropagation()" class="btn" style="font-size:12px;padding:3px 8px;white-space:nowrap">📋 Schedule</a>`
+      : `<span style="font-size:12px;color:var(--text3)">—</span>`;
     return `<tr style="cursor:pointer" onclick="editProject(${p.id})">
       <td>${cp}</td>
-      <td><strong style="font-size:13px">${p.name}</strong></td>
+      <td><strong style="font-size:14.5px">${p.name}</strong></td>
       <td><span class="tag tag-grey">${p.service}</span></td>
       <td>${p.phase}</td>
-      <td>${p.crew} <span style="color:var(--text3);font-size:11px">(${p.crewSize})</span></td>
+      <td>${p.crew} <span style="color:var(--text3);font-size:12.5px">(${p.crewSize})</span></td>
       <td style="min-width:120px"><div style="display:flex;align-items:center">${pctBar}</div></td>
       <td>${slip}</td>
-      <td style="font-size:11px">${p.gate||'—'}<br><span style="color:var(--text3)">${p.gateDate||''}</span></td>
-      <td style="font-size:11px;color:${p.blocker?'#e07070':'var(--text3)'}">${p.blocker||'—'}</td>
+      <td style="font-size:12.5px">${p.gate||'—'}<br><span style="color:var(--text3)">${p.gateDate||''}</span></td>
+      <td style="font-size:12.5px;color:${p.blocker?'#B3221A':'var(--text3)'}">${p.blocker||'—'}</td>
       <td>${schedBtn}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="10" class="no-results">No projects. Click + Project to add one.</td></tr>';
@@ -1329,13 +1377,13 @@ function renderImportant() {
     metaEl.style.color = 'var(--green)';
   } else if (countExp > 0) {
     metaEl.textContent = `${countExp} EXPIRED · ${count120} total`;
-    metaEl.style.color = '#e07070';
+    metaEl.style.color = '#B3221A';
   } else if (count30 > 0) {
     metaEl.textContent = `${count30} urgent · ${count120} total`;
-    metaEl.style.color = '#e07070';
+    metaEl.style.color = '#B3221A';
   } else {
     metaEl.textContent = `${count120} expiring within 4 months`;
-    metaEl.style.color = '#e0a050';
+    metaEl.style.color = '#944E00';
   }
 
   const summaryText = count120 === 0
@@ -1345,7 +1393,7 @@ function renderImportant() {
 
   const wrap = document.getElementById('imp-table-wrap');
   if (count120 === 0) {
-    wrap.innerHTML = '<div class="no-results" style="padding:40px;color:var(--text3);text-align:center;font-size:13px;">✅ No work permits expiring within the next 4 months.</div>';
+    wrap.innerHTML = '<div class="no-results" style="padding:40px;color:var(--text3);text-align:center;font-size:14.5px;">✅ No work permits expiring within the next 4 months.</div>';
     return;
   }
 
@@ -1357,7 +1405,7 @@ function renderImportant() {
   let html = '';
 
   if (countExp) {
-    html += `<div class="imp-section-title" style="color:#e07070">⛔ EXPIRED — Work Permit already expired <span class="imp-count">${countExp}</span></div>`;
+    html += `<div class="imp-section-title" style="color:#B3221A">⛔ EXPIRED — Work Permit already expired <span class="imp-count">${countExp}</span></div>`;
     html += buildImpTable(expired);
   }
   if (critical.length) {
@@ -1409,7 +1457,7 @@ function renderImportant() {
     coeMeta.textContent  = urgent.length > 0
       ? `${urgent.length} urgent · ${coeLorries.length} total`
       : `${coeLorries.length} expiring within 7 months`;
-    coeMeta.style.color  = urgent.length > 0 ? '#e07070' : '#e0a050';
+    coeMeta.style.color  = urgent.length > 0 ? '#B3221A' : '#944E00';
 
     coeSummary.textContent = `${coeLorries.length} lorr${coeLorries.length!==1?'ies':'y'} ha${coeLorries.length!==1?'ve':'s'} COE expiring within 7 months${urgent.length > 0 ? ` — ${urgent.length} within 60 days. Immediate action required.` : '. Begin LTA renewal process now.'}`;
 
@@ -1434,11 +1482,11 @@ function renderImportant() {
         <tbody>
           ${coeLorries.map(v => `<tr>
             <td><strong>Lorry ${v.lorry}</strong></td>
-            <td class="expiry-warn" style="font-size:12px">${v.coe}</td>
+            <td class="expiry-warn" style="font-size:13.5px">${v.coe}</td>
             <td>${coePill(v.daysLeft)}</td>
-            <td style="font-size:12px">${v.loan ? `<span class="oh-loan-pill warn">${v.loan}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
-            <td style="font-size:12px">${v.instalment > 0 ? `SGD ${v.instalment.toLocaleString()}/mo` : '<span style="color:var(--text3)">Paid up</span>'}</td>
-            <td style="font-size:12px;color:var(--text3)">${v.instalment > 0 ? '⚠ Loan still active — confirm settle before renewal' : v.daysLeft <= 60 ? '🔴 Initiate LTA COE renewal immediately' : '🟡 Begin LTA renewal process — 3 months lead time'}</td>
+            <td style="font-size:13.5px">${v.loan ? `<span class="oh-loan-pill warn">${v.loan}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+            <td style="font-size:13.5px">${v.instalment > 0 ? `SGD ${v.instalment.toLocaleString()}/mo` : '<span style="color:var(--text3)">Paid up</span>'}</td>
+            <td style="font-size:13.5px;color:var(--text3)">${v.instalment > 0 ? '⚠ Loan still active — confirm settle before renewal' : v.daysLeft <= 60 ? '🔴 Initiate LTA COE renewal immediately' : '🟡 Begin LTA renewal process — 3 months lead time'}</td>
           </tr>`).join('')}
         </tbody>
       </table>
@@ -1478,7 +1526,7 @@ function renderImportant() {
     metaEl.textContent = urgent.length > 0
       ? `${urgent.length} urgent · ${active.length} total`
       : `${active.length} renewing within 3 months`;
-    metaEl.style.color = urgent.length > 0 ? '#e07070' : '#e0a050';
+    metaEl.style.color = urgent.length > 0 ? '#B3221A' : '#944E00';
     summEl.textContent = `${active.length} item${active.length!==1?'s':''} due for renewal within 3 months${urgent.length>0?` — ${urgent.length} within 30 days, act now`:'.'}`  ;
 
     const pill = days => {
@@ -1502,10 +1550,10 @@ function renderImportant() {
       <tbody>
         ${active.map(i => `<tr>
           <td><strong>${i.lorry ? `Lorry ${i.lorry}` : i.name}</strong></td>
-          <td class="expiry-warn" style="font-size:12px">${i.renew}</td>
+          <td class="expiry-warn" style="font-size:13.5px">${i.renew}</td>
           <td>${pill(i.daysLeft)}</td>
-          ${hasCost ? `<td style="font-size:12px">${i.monthlyCost ? `SGD ${i.monthlyCost.toFixed(2)}` : '—'}</td>` : ''}
-          ${hasNote ? `<td style="font-size:12px;color:var(--text3)">${i.note||'—'}</td>` : ''}
+          ${hasCost ? `<td style="font-size:13.5px">${i.monthlyCost ? `SGD ${i.monthlyCost.toFixed(2)}` : '—'}</td>` : ''}
+          ${hasNote ? `<td style="font-size:13.5px;color:var(--text3)">${i.note||'—'}</td>` : ''}
         </tr>`).join('')}
       </tbody>
     </table></div></div>`;
@@ -1626,11 +1674,11 @@ function renderImportant() {
     const totalMonthlySaving = noCoretrade.length * 400;
     ctBadge.textContent = eligibleNow > 0 ? eligibleNow : noCoretrade.length;
     ctMeta.textContent = `${noCoretrade.length} workers · $${totalMonthlySaving.toLocaleString()}/mo potential saving`;
-    ctMeta.style.color = eligibleNow > 0 ? '#e07070' : '#e0a050';
+    ctMeta.style.color = eligibleNow > 0 ? '#B3221A' : '#944E00';
     ctSummary.textContent = `${noCoretrade.length} workers without Coretrade certification — costing $900 levy each instead of $500. ${eligibleNow > 0 ? `${eligibleNow} are eligible right now — register with BCA immediately.` : 'None eligible yet — track join dates below.'} Full certification saves $${(totalMonthlySaving).toLocaleString()}/month ($${(totalMonthlySaving*12).toLocaleString()}/year).`;
 
     const fmtEligible = w => {
-      if (!w.eligibleDate && !w.isPending) return '<span style="color:var(--text3);font-size:11px">Join date unknown</span>';
+      if (!w.eligibleDate && !w.isPending) return '<span style="color:var(--text3);font-size:12.5px">Join date unknown</span>';
       if (w.isEligible && !w.isPending) return '<span class="days-pill critical">Eligible Now</span>';
       if (w.isPending) {
         const pd = w.pendingDate;
@@ -1663,21 +1711,21 @@ function renderImportant() {
             ${noCoretrade.map(w => `<tr>
               <td><strong>${w.name}</strong></td>
               <td><span class="tag tag-grey">${w.nationality}</span></td>
-              <td style="font-size:12px;color:var(--text3)">${w.joinDate}</td>
-              <td style="font-size:12px;text-align:center">${w.monthsWorked !== null ? `${w.monthsWorked} months` : '—'}</td>
+              <td style="font-size:13.5px;color:var(--text3)">${w.joinDate}</td>
+              <td style="font-size:13.5px;text-align:center">${w.monthsWorked !== null ? `${w.monthsWorked} months` : '—'}</td>
               <td>${fmtEligible(w)}</td>
-              <td style="font-size:12px;color:var(--text3)">${w.wpExpiry||'—'}</td>
-              <td style="font-size:12px;color:#e07070;font-weight:600">$900/mo</td>
-              <td style="font-size:12px;color:#6dcc95;font-weight:600">$500/mo <span style="color:var(--text3);font-weight:400">(-$400)</span></td>
+              <td style="font-size:13.5px;color:var(--text3)">${w.wpExpiry||'—'}</td>
+              <td style="font-size:13.5px;color:#B3221A;font-weight:600">$900/mo</td>
+              <td style="font-size:13.5px;color:#17693A;font-weight:600">$500/mo <span style="color:var(--text3);font-weight:400">(-$400)</span></td>
             </tr>`).join('')}
           </tbody>
         </table>
       </div>
-      <div style="background:#13110a;border:1px solid var(--gold-dim);border-radius:6px;padding:12px 14px;margin:4px 0 12px;font-size:12px">
+      <div style="background:#FDF8E8;border:1px solid var(--gold-dim);border-radius:6px;padding:12px 14px;margin:4px 0 12px;font-size:13.5px">
         <strong style="color:var(--gold-light)">Total potential saving: $${(noCoretrade.length*400).toLocaleString()}/month · $${(noCoretrade.length*400*12).toLocaleString()}/year</strong>
         <span style="color:var(--text3);margin-left:8px">once all ${noCoretrade.length} workers are Coretrade certified</span>
       </div>
-      <div style="font-size:11px;color:var(--text3);padding:0 0 8px">
+      <div style="font-size:12.5px;color:var(--text3);padding:0 0 8px">
         Register via <strong>BCA BCSS portal</strong>. Worker needs 2 years continuous experience in the trade. Coretrade types: Electrical Works, Reinforced Concrete Works, Waterproofing, Plumbing & Piping, etc.
       </div>`;
   }
@@ -1704,7 +1752,7 @@ function renderImportant() {
       gstAcc.style.display='';
       document.getElementById('gst-badge').style.display='';
       document.getElementById('gst-summary').textContent=qn[_curMonth]+' · '+_daysToGstEnd+' day'+(_daysToGstEnd===1?'':'s')+' to quarter-end';
-      document.getElementById('gst-body').innerHTML='<div style="padding:12px 0"><div style="font-size:13px;font-weight:500;margin-bottom:6px">IRAS GST F5 Return due</div><div style="font-size:12px;opacity:.7;line-height:1.8">Quarter: '+qn[_curMonth]+'<br>Deadline: 1 month after quarter-end<br>File at: mytax.iras.gov.sg</div></div>';
+      document.getElementById('gst-body').innerHTML='<div style="padding:12px 0"><div style="font-size:14.5px;font-weight:500;margin-bottom:6px">IRAS GST F5 Return due</div><div style="font-size:13.5px;opacity:.7;line-height:1.8">Quarter: '+qn[_curMonth]+'<br>Deadline: 1 month after quarter-end<br>File at: mytax.iras.gov.sg</div></div>';
     } else { gstAcc.style.display='none'; }
   }
   const progAcc = document.getElementById('acc-progress');
@@ -1715,15 +1763,15 @@ function renderImportant() {
       _pb.textContent = _progressDue.length; _pb.style.display = '';
       document.getElementById('progress-summary').textContent = _daysLeft === 0 ? 'Due today' : `${_daysLeft} day${_daysLeft===1?'':'s'} to month-end`;
       document.getElementById('progress-body').innerHTML = '<div style="padding:4px 0">' +
-        _progressDue.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:500;font-size:13px">${p.name}</div><div style="font-size:11px;opacity:.6;margin-top:2px">${p.client} · ${p.value}</div></div><div style="font-size:12px;color:#e0a050;font-weight:500">Prepare progress report</div></div>`).join('') +
+        _progressDue.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:500;font-size:14.5px">${p.name}</div><div style="font-size:12.5px;opacity:.6;margin-top:2px">${p.client} · ${p.value}</div></div><div style="font-size:13.5px;color:#944E00;font-weight:500">Prepare progress report</div></div>`).join('') +
         '</div>';
     } else { progAcc.style.display = 'none'; }
   }
 
   const impBadge = document.getElementById('imp-badge');
   impBadge.textContent = totalAlerts > 0 ? totalAlerts : '';
-  impBadge.style.background = totalAlerts > 0 ? '#4a1010' : '';
-  impBadge.style.color = totalAlerts > 0 ? '#e07070' : '';
+  impBadge.style.background = totalAlerts > 0 ? '#FBE2DF' : '';
+  impBadge.style.color = totalAlerts > 0 ? '#B3221A' : '';
 }
 
 function toggleAccordion(id) {
@@ -1785,9 +1833,9 @@ function buildImpTable(workers) {
             <td style="color:var(--text3)">${w.ref}</td>
             <td><strong>${w.name}</strong></td>
             <td><span class="tag tag-grey">${w.nationality}</span></td>
-            <td style="font-family:monospace;font-size:12px">${w.fin}</td>
-            <td style="font-family:monospace;font-size:12px">${w.wp}</td>
-            <td class="expiry-warn" style="font-size:12px">${w.expiry}</td>
+            <td style="font-family:monospace;font-size:13.5px">${w.fin}</td>
+            <td style="font-family:monospace;font-size:13.5px">${w.wp}</td>
+            <td class="expiry-warn" style="font-size:13.5px">${w.expiry}</td>
             <td>${daysPillHTML(w.expiry)}</td>
             <td style="max-width:280px">${skillPills}</td>
           </tr>`;
@@ -1897,20 +1945,20 @@ async function loadAndRenderProject(p, body, startM, totalMs, todayPct) {
   let ganttHTML = buildSchedHeader(startM, totalMs);
   if (!sheetId) {
     const bar = buildSchedRow(p.name, p.service||'No sheet linked', p.start, p.finish, true, todayPct, startM, totalMs);
-    ganttHTML += bar || `<div style="padding:14px 12px;font-size:12px;color:var(--text3)">No start/end dates set. Edit this project to add dates and a Schedule Sheet ID.</div>`;
+    ganttHTML += bar || `<div style="padding:14px 12px;font-size:13.5px;color:var(--text3)">No start/end dates set. Edit this project to add dates and a Schedule Sheet ID.</div>`;
   } else {
-    body.innerHTML = `<div style="padding:14px 16px;color:var(--text3);font-size:12px">⏳ Loading from Google Sheets…</div>`;
+    body.innerHTML = `<div style="padding:14px 16px;color:var(--text3);font-size:13.5px">⏳ Loading from Google Sheets…</div>`;
     const rows = await fetchSheetRows(sheetId);
     if (!rows) {
-      ganttHTML += `<div style="padding:14px 12px;font-size:12px;color:#e07070">⚠ Cannot load sheet. Make sure it is shared: <strong>Share → Anyone with the link → Viewer</strong><br><a href="https://docs.google.com/spreadsheets/d/${sheetId}/edit" target="_blank" style="color:var(--gold);font-size:11px;margin-top:4px;display:inline-block">Open sheet to check ↗</a></div>`;
+      ganttHTML += `<div style="padding:14px 12px;font-size:13.5px;color:#B3221A">⚠ Cannot load sheet. Make sure it is shared: <strong>Share → Anyone with the link → Viewer</strong><br><a href="https://docs.google.com/spreadsheets/d/${sheetId}/edit" target="_blank" style="color:var(--gold);font-size:12.5px;margin-top:4px;display:inline-block">Open sheet to check ↗</a></div>`;
     } else {
       acts = parseActivityRows(rows);
       let rowsHTML = acts.map(a => buildSchedRow(a.activity, a.trade, a.start, a.end, false, todayPct, startM, totalMs)).join('');
-      if (!rowsHTML) rowsHTML = `<div style="padding:14px 12px;font-size:12px;color:var(--text3)">No activities with dates yet — fill Start Date and End Date columns in the sheet.</div>`;
+      if (!rowsHTML) rowsHTML = `<div style="padding:14px 12px;font-size:13.5px;color:var(--text3)">No activities with dates yet — fill Start Date and End Date columns in the sheet.</div>`;
       ganttHTML += rowsHTML;
     }
   }
-  body.innerHTML = `<div style="overflow-x:auto"><div class="gantt-grid" style="min-width:900px">${ganttHTML}</div></div><div style="padding:8px 16px 10px;display:flex;gap:8px;align-items:center">${sheetId?`<a href="https://docs.google.com/spreadsheets/d/${sheetId}/edit" target="_blank" class="btn" style="font-size:11px">Open Sheet ↗</a><button class="btn" onclick="refreshProject('${p.id}')" style="font-size:11px">↻ Refresh</button>`:'<span style="font-size:11px;color:var(--text3)">No sheet linked — edit this project to add a Schedule Sheet ID</span>'}</div>`;
+  body.innerHTML = `<div style="overflow-x:auto"><div class="gantt-grid" style="min-width:900px">${ganttHTML}</div></div><div style="padding:8px 16px 10px;display:flex;gap:8px;align-items:center">${sheetId?`<a href="https://docs.google.com/spreadsheets/d/${sheetId}/edit" target="_blank" class="btn" style="font-size:12.5px">Open Sheet ↗</a><button class="btn" onclick="refreshProject('${p.id}')" style="font-size:12.5px">↻ Refresh</button>`:'<span style="font-size:12.5px;color:var(--text3)">No sheet linked — edit this project to add a Schedule Sheet ID</span>'}</div>`;
   return acts;
 }
 
@@ -1954,7 +2002,7 @@ async function renderSchedule() {
   Object.keys(_schedLoaded).forEach(k => delete _schedLoaded[k]);
 
   if (!projects || projects.length===0) {
-    container.innerHTML = `<div style="padding:24px;color:var(--text3);font-size:13px;text-align:center">No projects yet — add projects and link a Schedule Sheet ID to each one.</div>`;
+    container.innerHTML = `<div style="padding:24px;color:var(--text3);font-size:14.5px;text-align:center">No projects yet — add projects and link a Schedule Sheet ID to each one.</div>`;
     document.getElementById('schedule-conflicts').style.display = 'none';
     return;
   }
@@ -1972,7 +2020,7 @@ async function renderSchedule() {
         <div class="acc-left">
           <span class="acc-icon">${isLinked ? '📋' : '📄'}</span>
           <span class="acc-title" style="color:${isLinked?'var(--gold)':'var(--text3)'}">${p.name}</span>
-          ${isLinked?'':'<span style="font-size:10px;color:var(--text3);margin-left:6px">(no sheet linked)</span>'}
+          ${isLinked?'':'<span style="font-size:12px;color:var(--text3);margin-left:6px">(no sheet linked)</span>'}
         </div>
         <div class="acc-right">
           <span class="acc-meta">${p.service||''} ${p.start&&p.finish ? '· '+p.start+' → '+p.finish : ''}</span>
@@ -1980,7 +2028,7 @@ async function renderSchedule() {
         </div>
       </div>
       <div class="acc-body" id="sched-body-${pid}" style="display:none;padding:0">
-        <div style="padding:14px 16px;color:var(--text3);font-size:12px">Click header to load schedule…</div>
+        <div style="padding:14px 16px;color:var(--text3);font-size:13.5px">Click header to load schedule…</div>
       </div>`;
     container.appendChild(acc);
   }
@@ -2016,14 +2064,14 @@ async function renderSchedule() {
     conflictEl.innerHTML = `<div style="background:rgba(192,57,43,.13);border:2px solid #c0392b;border-radius:6px;overflow:hidden">
       <div style="background:rgba(192,57,43,.22);padding:14px 18px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="const b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
         <span style="font-size:18px">🚨</span>
-        <span style="font-weight:700;font-size:15px;color:#e07070;letter-spacing:.01em">TRADE CONFLICT — ${conflicts.length} overlap${conflicts.length>1?'s':''} detected</span>
-        <span style="font-size:11px;color:#e07070;margin-left:2px">same trade booked across overlapping dates</span>
-        <span style="margin-left:auto;color:#e07070;font-size:13px">▾</span>
+        <span style="font-weight:700;font-size:16px;color:#B3221A;letter-spacing:.01em">TRADE CONFLICT — ${conflicts.length} overlap${conflicts.length>1?'s':''} detected</span>
+        <span style="font-size:12.5px;color:#B3221A;margin-left:2px">same trade booked across overlapping dates</span>
+        <span style="margin-left:auto;color:#B3221A;font-size:14.5px">▾</span>
       </div>
       <div style="overflow-x:auto">
         <table style="margin:0">
-          <thead><tr><th style="color:#e07070">Trade</th><th>Project A</th><th>Project B</th></tr></thead>
-          <tbody>${conflicts.map(c=>`<tr><td style="font-size:12px;color:#e07070;font-weight:600">${c.trade}</td><td style="font-size:12px"><strong>${c.projA}</strong><br><span style="color:var(--text3);font-size:11px">${c.actA} · ${c.startA}–${c.endA}</span></td><td style="font-size:12px"><strong>${c.projB}</strong><br><span style="color:var(--text3);font-size:11px">${c.actB} · ${c.startB}–${c.endB}</span></td></tr>`).join('')}</tbody>
+          <thead><tr><th style="color:#B3221A">Trade</th><th>Project A</th><th>Project B</th></tr></thead>
+          <tbody>${conflicts.map(c=>`<tr><td style="font-size:13.5px;color:#B3221A;font-weight:600">${c.trade}</td><td style="font-size:13.5px"><strong>${c.projA}</strong><br><span style="color:var(--text3);font-size:12.5px">${c.actA} · ${c.startA}–${c.endA}</span></td><td style="font-size:13.5px"><strong>${c.projB}</strong><br><span style="color:var(--text3);font-size:12.5px">${c.actB} · ${c.startB}–${c.endB}</span></td></tr>`).join('')}</tbody>
         </table>
       </div>
     </div>`;
@@ -2144,9 +2192,9 @@ function renderWorkers() {
         </td>
         <td><span class="tag tag-grey">${w.nationality}</span></td>
         <td style="color:var(--text2)">${w.dob}</td>
-        <td style="font-family:monospace;font-size:12px">${w.fin}</td>
-        <td style="font-family:monospace;font-size:12px">${w.wp}</td>
-        <td class="${ec}" style="font-size:12px">${w.expiry}${ec==='expiry-warn'?' ⚠':''}</td>
+        <td style="font-family:monospace;font-size:13.5px">${w.fin}</td>
+        <td style="font-family:monospace;font-size:13.5px">${w.wp}</td>
+        <td class="${ec}" style="font-size:13.5px">${w.expiry}${ec==='expiry-warn'?' ⚠':''}</td>
         <td style="max-width:300px">${skillPills}</td>
       </tr>`;
     }).join('');
@@ -2359,7 +2407,7 @@ function fmt(n) { return 'SGD ' + n.toLocaleString('en-SG',{minimumFractionDigit
 function fmtN(n) { return n > 0 ? n.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'; }
 
 function loanExpiryPill(str) {
-  if (!str) return '<span style="color:var(--text3);font-size:11px">—</span>';
+  if (!str) return '<span style="color:var(--text3);font-size:12.5px">—</span>';
   // Try parse as a date
   let d = null;
   if (str.includes('/')) {
@@ -2371,11 +2419,11 @@ function loanExpiryPill(str) {
   } else if (/^\d{4}$/.test(str)) {
     d = new Date(Number(str), 11, 31);
   }
-  if (!d || isNaN(d)) return `<span style="font-size:11px;color:var(--text2)">${str}</span>`;
+  if (!d || isNaN(d)) return `<span style="font-size:12.5px;color:var(--text2)">${str}</span>`;
   const days = (d - new Date()) / 86400000;
   const label = d.toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'});
-  if (days < 0) return `<span class="oh-loan-pill expired">Expired</span> <span style="font-size:10px;color:var(--text3)">${label}</span>`;
-  if (days < 180) return `<span class="oh-loan-pill warn">Expiring</span> <span style="font-size:10px;color:var(--text3)">${label}</span>`;
+  if (days < 0) return `<span class="oh-loan-pill expired">Expired</span> <span style="font-size:12px;color:var(--text3)">${label}</span>`;
+  if (days < 180) return `<span class="oh-loan-pill warn">Expiring</span> <span style="font-size:12px;color:var(--text3)">${label}</span>`;
   return `<span class="oh-loan-pill ok">${label}</span>`;
 }
 
@@ -2393,7 +2441,7 @@ function drawPie(canvas, segments) {
   });
   // donut hole
   ctx.beginPath(); ctx.arc(cx,cy,r*0.52,0,2*Math.PI);
-  ctx.fillStyle = '#161616'; ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.fill();
 }
 
 // Site workers = everyone on the Worker List who is not Singaporean or Malaysian,
@@ -2455,7 +2503,7 @@ function renderOverheads() {
 
   // ── Category breakdown ──
   const cats = [
-    { label:'Wages, Levy & CPF', amt:totalWage, color:'#B8972A' },
+    { label:'Wages, Levy & CPF', amt:totalWage, color:'#C9A227' },
     { label:'Properties & Loans', amt:totalProp, color:'#5a8a6a' },
     { label:'Vehicles',           amt:totalVeh,  color:'#4a7aaa' },
     { label:'Software & Misc',    amt:totalSW,   color:'#8a5a8a' },
@@ -2484,7 +2532,7 @@ function renderOverheads() {
     if (canvas) drawPie(canvas, segs);
   }, 50);
   document.getElementById('oh-pie-legend').innerHTML = cats.map(c=>`
-    <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)">
+    <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text2)">
       <div style="width:10px;height:10px;border-radius:2px;background:${c.color};flex-shrink:0"></div>
       <span style="flex:1">${c.label}</span>
       <span style="color:var(--text3)">${(c.amt/grand*100).toFixed(1)}%</span>
@@ -2496,7 +2544,7 @@ function renderOverheads() {
     const tot = (v.roadTax/12)+v.instalment+v.parking+v.fuel+v.insurance;
     return `<tr>
       <td><strong>Lorry ${v.lorry}</strong></td>
-      <td>${v.roadTax > 0 ? `${fmtN(v.roadTax)} p.a.<br><span style="font-size:10px;color:var(--text3)">${fmtN(+(v.roadTax/12).toFixed(2))}/mo</span>` : '—'}</td>
+      <td>${v.roadTax > 0 ? `${fmtN(v.roadTax)} p.a.<br><span style="font-size:12px;color:var(--text3)">${fmtN(+(v.roadTax/12).toFixed(2))}/mo</span>` : '—'}</td>
       <td>${fmtN(v.instalment)}</td>
       <td>${fmtN(v.parking)}</td>
       <td>${fmtN(v.fuel)}</td>
@@ -2532,13 +2580,13 @@ function renderOverheads() {
   const foreignStaff = d.wages.filter(w=>w.cpf===0 && w.levy>0);
   const totalLocal = localStaff.reduce((a,w)=>a+w.wages+w.cpf+w.levy+w.bond+w.lodging,0);
   const totalForeign = foreignStaff.reduce((a,w)=>a+w.wages+w.cpf+w.levy+w.bond+w.lodging,0);
-  let wageHTML = `<tr style="background:var(--bg3)"><td colspan="7" style="color:var(--gold);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px">Local Staff (CPF-contributing) — ${localStaff.length} persons</td></tr>`;
+  let wageHTML = `<tr style="background:var(--bg3)"><td colspan="7" style="color:var(--gold);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px">Local Staff (CPF-contributing) — ${localStaff.length} persons</td></tr>`;
   wageHTML += localStaff.map(w=>{
     const tot=w.wages+w.cpf+w.levy+w.bond+w.lodging;
     return `<tr><td>${w.name}</td><td>${fmtN(w.wages)}</td><td>${fmtN(w.cpf)}</td><td>${fmtN(w.levy)}</td><td>${fmtN(w.bond)}</td><td>${fmtN(w.lodging)}</td><td style="font-weight:600;color:var(--gold-light)">$${tot.toFixed(2)}</td></tr>`;
   }).join('');
   wageHTML += `<tr class="subtotal"><td colspan="6">Local staff subtotal (${localStaff.length} persons)</td><td>$${totalLocal.toFixed(2)}</td></tr>`;
-  wageHTML += `<tr style="background:var(--bg3)"><td colspan="7" style="color:var(--gold);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px">Foreign Workers (Levy / WP holders) — ${foreignStaff.length} persons</td></tr>`;
+  wageHTML += `<tr style="background:var(--bg3)"><td colspan="7" style="color:var(--gold);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px">Foreign Workers (Levy / WP holders) — ${foreignStaff.length} persons</td></tr>`;
   wageHTML += foreignStaff.map(w=>{
     const tot=w.wages+w.cpf+w.levy+w.bond+w.lodging;
     return `<tr><td>${w.name}</td><td>${fmtN(w.wages)}</td><td>${fmtN(w.cpf)}</td><td>${fmtN(w.levy)}</td><td>${fmtN(w.bond)}</td><td>${fmtN(w.lodging)}</td><td style="font-weight:600;color:var(--gold-light)">$${tot.toFixed(2)}</td></tr>`;
@@ -2617,7 +2665,7 @@ function renderPayments() {
   document.getElementById('pay-kpis').innerHTML = `
     <div class="quot-kpi hl">
       <div class="kpi-label">Outstanding Projects</div>
-      <div class="kpi-val" style="color:${outstanding.length>0?'#e0a050':'#6dcc95'}">${outstanding.length}</div>
+      <div class="kpi-val" style="color:${outstanding.length>0?'#944E00':'#17693A'}">${outstanding.length}</div>
       <div class="kpi-sub">of ${all.length} completed projects</div>
     </div>
     <div class="quot-kpi">
@@ -2627,7 +2675,7 @@ function renderPayments() {
     </div>
     <div class="quot-kpi">
       <div class="kpi-label">Confirmed Not Received</div>
-      <div class="kpi-val" style="color:#e07070">${notReceived}</div>
+      <div class="kpi-val" style="color:#B3221A">${notReceived}</div>
       <div class="kpi-sub">Marked "N" for Received</div>
     </div>
     <div class="quot-kpi">
@@ -2656,12 +2704,12 @@ function renderPayments() {
   document.getElementById('pay-body').innerHTML = outstanding.map(p => {
     const valFmt = p.value ? `$${p.value.toLocaleString()}` : (p.valueRaw || '—');
     return `<tr>
-      <td style="max-width:240px;font-size:12px"><strong>${p.name}</strong></td>
+      <td style="max-width:240px;font-size:13.5px"><strong>${p.name}</strong></td>
       <td>${p.client}</td>
-      <td style="font-size:12px;color:var(--text3)">${p.endDate || '—'}</td>
+      <td style="font-size:13.5px;color:var(--text3)">${p.endDate || '—'}</td>
       <td>${statusPill('Billed', p.billed)}</td>
       <td>${statusPill('Received', p.received)}</td>
-      <td style="font-variant-numeric:tabular-nums;font-size:13px;font-weight:600">${valFmt}</td>
+      <td style="font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:600">${valFmt}</td>
     </tr>`;
   }).join('');
 }
@@ -2858,7 +2906,7 @@ function renderQuotations() {
   const setupBanner = document.getElementById('quot-history-setup-banner');
   if (setupBanner) {
     setupBanner.innerHTML = QUOT_HISTORY_APPSCRIPT_URL ? '' : `
-      <div class="notice" style="font-size:11px;color:var(--gold-light);background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:8px;padding:8px 12px;margin-bottom:12px">
+      <div class="notice" style="font-size:12.5px;color:var(--gold-light);background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:8px;padding:8px 12px;margin-bottom:12px">
         ⚠ Quotation History sync isn't set up yet — Confirmed/Rejected outcomes won't survive a row being deleted from the sheet until you deploy the Apps Script and paste its URL into <code>QUOT_HISTORY_APPSCRIPT_URL</code>. See the notice at the bottom of this tab for steps.
       </div>`;
   }
@@ -2912,7 +2960,7 @@ function renderQuotations() {
     </div>
     <div class="quot-kpi">
       <div class="kpi-label">Confirmed Value</div>
-      <div class="kpi-val" style="color:#6dcc95">$${(confirmedVal/1000).toFixed(0)}K</div>
+      <div class="kpi-val" style="color:#17693A">$${(confirmedVal/1000).toFixed(0)}K</div>
       <div class="kpi-sub">${confirmed} confirmed${archivedConfirmed.length?` (${archivedConfirmed.length} archived)`:''}</div>
     </div>
     <div class="quot-kpi">
@@ -2922,17 +2970,17 @@ function renderQuotations() {
     </div>
     <div class="quot-kpi ${pending>0?'hl':''}">
       <div class="kpi-label">Pending</div>
-      <div class="kpi-val" style="color:${pending>0?'var(--gold-light)':'#6dcc95'}">${pending}</div>
+      <div class="kpi-val" style="color:${pending>0?'var(--gold-light)':'#17693A'}">${pending}</div>
       <div class="kpi-sub">Awaiting client confirmation</div>
     </div>
     <div class="quot-kpi">
       <div class="kpi-label">No Response</div>
-      <div class="kpi-val" style="color:#9a7aba">${noResponse}</div>
+      <div class="kpi-val" style="color:#6A3F96">${noResponse}</div>
       <div class="kpi-sub">Client has gone quiet</div>
     </div>
     <div class="quot-kpi">
       <div class="kpi-label">Rejected</div>
-      <div class="kpi-val" style="color:#e07070">${rejected}</div>
+      <div class="kpi-val" style="color:#B3221A">${rejected}</div>
       <div class="kpi-sub">${archivedRejected.length ? `${archivedRejected.length} archived` : 'Quote turned down'}</div>
     </div>
   `;
@@ -2957,16 +3005,16 @@ function renderQuotations() {
     const amountFmt = q.amount ? `$${q.amount.toLocaleString()}` : (q.amountRaw || '—');
     const statusCls = quotStatus({ confirmation: q.status==='Confirmed'?'Y':'', accepted:'', rejected: q.status==='Rejected'?'Y':'', noResponse: q.status==='No Response'?'Y':'' }).cls;
     const matchFmt = q.isArchived
-      ? '<span style="color:var(--text3);font-size:11px" title="No longer in the Quotation sheet">🗄 Archived</span>'
+      ? '<span style="color:var(--text3);font-size:12.5px" title="No longer in the Quotation sheet">🗄 Archived</span>'
       : q.matchedProject
       ? `<span class="qs-awarded" title="${q.matchedProject.name}">✓ ${q.matchedProject.status}</span>`
-      : `<span style="color:var(--text3);font-size:11px">No match</span>`;
-    return `<tr style="${q.isArchived?'opacity:0.7':''}">
-      <td style="color:var(--text3);font-size:11px">${String(i+1).padStart(3,'0')}</td>
-      <td style="max-width:240px;font-size:12px"><strong>${q.desc}</strong></td>
+      : `<span style="color:var(--text3);font-size:12.5px">No match</span>`;
+    return `<tr style="${q.isArchived?'opacity:0.85':''}">
+      <td style="color:var(--text3);font-size:12.5px">${String(i+1).padStart(3,'0')}</td>
+      <td style="max-width:240px;font-size:13.5px"><strong>${q.desc}</strong></td>
       <td>${q.client}</td>
-      <td style="font-variant-numeric:tabular-nums;font-size:13px;font-weight:600">${amountFmt}</td>
-      <td style="font-size:12px;color:var(--text3)">${q.quotDate || '—'}</td>
+      <td style="font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:600">${amountFmt}</td>
+      <td style="font-size:13.5px;color:var(--text3)">${q.quotDate || '—'}</td>
       <td><span class="${statusCls}">${q.status}</span></td>
       <td>${matchFmt}</td>
     </tr>`;
@@ -2994,12 +3042,12 @@ function saveToDrive() {
     .withSuccessHandler(function(r) {
       btn.textContent = '✓ Saved (' + Math.round(r.size/1024) + 'KB)';
       btn.style.borderColor = '#2E7D52';
-      btn.style.color = '#6dcc95';
+      btn.style.color = '#17693A';
       setTimeout(() => { btn.textContent = orig; btn.style.borderColor = ''; btn.style.color = ''; btn.disabled = false; }, 3000);
     })
     .withFailureHandler(function(err) {
       btn.textContent = '⚠ Failed';
-      btn.style.color = '#e07070';
+      btn.style.color = '#B3221A';
       console.error('saveToDrive error:', err);
       setTimeout(() => { btn.textContent = orig; btn.style.color = ''; btn.disabled = false; }, 3000);
     })
@@ -3185,7 +3233,7 @@ function renderLevyBanner() {
   banner.querySelector('#levy-fix-title-text').textContent =
     `${names} ${mismatches.length===1?'has':'have'} Coretrade — levy should be $${CORETRADE_LEVY}, not $${NON_CORETRADE_LEVY}.`;
   banner.querySelector('#levy-fix-saving-text').innerHTML =
-    `Saving: <strong style="color:#6dcc95">$${monthlySaving.toLocaleString()}/month · $${(monthlySaving*12).toLocaleString()}/year</strong>`;
+    `Saving: <strong style="color:#17693A">$${monthlySaving.toLocaleString()}/month · $${(monthlySaving*12).toLocaleString()}/year</strong>`;
   banner._mismatches = mismatches;
 }
 
@@ -3217,15 +3265,15 @@ async function applyLevyFix() {
   if (ok) {
     btn.textContent = '✓ Done';
     btn.style.borderColor = '#2E7D52';
-    btn.style.color = '#6dcc95';
+    btn.style.color = '#17693A';
     status.textContent = `${mismatches.length} levy rate${mismatches.length!==1?'s':''} updated. Refreshing overheads…`;
-    status.style.color = '#6dcc95';
+    status.style.color = '#17693A';
     setTimeout(() => loadOverheadSheet(true), 1500);
   } else {
     btn.disabled = false;
     btn.textContent = 'Apply Levy Fix';
     status.textContent = '⚠ Failed — check Apps Script deployment';
-    status.style.color = '#e07070';
+    status.style.color = '#B3221A';
   }
 }
 
@@ -3532,12 +3580,12 @@ function renderWorksFromCache() {
     </div>
     <div class="quot-kpi">
       <div class="kpi-label">Amount Received</div>
-      <div class="kpi-val" style="color:#6dcc95">$${(totalReceived/1000).toFixed(0)}K</div>
+      <div class="kpi-val" style="color:#17693A">$${(totalReceived/1000).toFixed(0)}K</div>
       <div class="kpi-sub">${totalVal>0?(totalReceived/totalVal*100).toFixed(1):0}% collected</div>
     </div>
     <div class="quot-kpi">
       <div class="kpi-label">Outstanding / Remaining</div>
-      <div class="kpi-val" style="color:#e0a050">$${(combinedRemaining/1000).toFixed(0)}K</div>
+      <div class="kpi-val" style="color:#944E00">$${(combinedRemaining/1000).toFixed(0)}K</div>
       <div class="kpi-sub">$${(totalRemaining/1000).toFixed(0)}K current + $${(compOutstandingVal/1000).toFixed(0)}K completed not yet received</div>
     </div>
     <div class="quot-kpi">
@@ -3565,25 +3613,25 @@ function renderWorksFromCache() {
             const isVORow = isVO(r);
             const rec = parseMoney(r[5]), rem = parseMoney(r[6]);
             const pct = val > 0 ? (rec/val*100).toFixed(0) : null;
-            return `<tr style="${isVORow?'opacity:0.7':''}">
-              <td style="font-size:12px${isVORow?';padding-left:20px;color:var(--text3)':''}">
+            return `<tr style="${isVORow?'opacity:0.85':''}">
+              <td style="font-size:13.5px${isVORow?';padding-left:20px;color:var(--text3)':''}">
                 ${isVORow?'↳ ':''}${r[0]}
               </td>
-              <td style="font-size:12px"><span class="tag tag-grey">${r[1]||'—'}</span></td>
-              <td style="font-size:12px;font-weight:${isVORow?'400':'600'};font-variant-numeric:tabular-nums">
+              <td style="font-size:13.5px"><span class="tag tag-grey">${r[1]||'—'}</span></td>
+              <td style="font-size:13.5px;font-weight:${isVORow?'400':'600'};font-variant-numeric:tabular-nums">
                 ${val>0?`$${val.toLocaleString()}`:'—'}
-                ${valueFromQuotation?`<span style="display:inline-block;margin-left:5px;font-size:9px;font-weight:700;color:var(--gold-light);background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:8px;padding:1px 6px;white-space:nowrap" title="Not yet entered in the Current Projects sheet — pulled from the Confirmed quotation '${valueFromQuotation.desc}'">📋 from quote</span>`:''}
+                ${valueFromQuotation?`<span style="display:inline-block;margin-left:5px;font-size:11px;font-weight:700;color:var(--gold-light);background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:8px;padding:1px 6px;white-space:nowrap" title="Not yet entered in the Current Projects sheet — pulled from the Confirmed quotation '${valueFromQuotation.desc}'">📋 from quote</span>`:''}
               </td>
-              <td style="font-size:11px;color:var(--text3)">${r[3]||'—'}</td>
-              <td style="font-size:11px;color:var(--text3)">${r[4]||'—'}</td>
-              <td style="font-size:12px;color:#6dcc95">${rec>0?`$${rec.toLocaleString()}`:'—'}</td>
-              <td style="font-size:12px;color:${rem>50000?'#e0a050':'var(--text2)'}">
+              <td style="font-size:12.5px;color:var(--text3)">${r[3]||'—'}</td>
+              <td style="font-size:12.5px;color:var(--text3)">${r[4]||'—'}</td>
+              <td style="font-size:13.5px;color:#17693A">${rec>0?`$${rec.toLocaleString()}`:'—'}</td>
+              <td style="font-size:13.5px;color:${rem>50000?'#944E00':'var(--text2)'}">
                 ${rem>0?`$${rem.toLocaleString()}`:'—'}
               </td>
               <td style="text-align:center">
                 ${(r[7]==='Y'||r[7]==='y')?'<span class="days-pill upcoming">Y</span>':'—'}
               </td>
-              <td>${(() => { const mp = projects.find(p => p.name && r[0] && p.name.substring(0,8).toLowerCase()===r[0].substring(0,8).toLowerCase()); const sid = mp && mp.scheduleSheetId; return sid ? `<a href="https://docs.google.com/spreadsheets/d/${sid}/edit" target="_blank" class="btn" style="font-size:10px;padding:3px 8px">📋</a>` : '—'; })()}</td>
+              <td>${(() => { const mp = projects.find(p => p.name && r[0] && p.name.substring(0,8).toLowerCase()===r[0].substring(0,8).toLowerCase()); const sid = mp && mp.scheduleSheetId; return sid ? `<a href="https://docs.google.com/spreadsheets/d/${sid}/edit" target="_blank" class="btn" style="font-size:12px;padding:3px 8px">📋</a>` : '—'; })()}</td>
             </tr>`;
           }).join('')}
         </tbody>
@@ -3623,22 +3671,22 @@ function renderWorksFromCache() {
         </tr></thead>
         <tbody>
           ${compResolvedRows.map(({r, val, valueFromQuotation, billed, received, balanceRemaining}) => `<tr>
-            <td style="font-size:12px">${r[0]}</td>
-            <td style="font-size:12px"><span class="tag tag-grey">${r[1]||'—'}</span></td>
-            <td style="font-size:12px;font-weight:600;font-variant-numeric:tabular-nums">
+            <td style="font-size:13.5px">${r[0]}</td>
+            <td style="font-size:13.5px"><span class="tag tag-grey">${r[1]||'—'}</span></td>
+            <td style="font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums">
               ${val>0?`$${val.toLocaleString()}`:'—'}
-              ${valueFromQuotation?`<span style="display:inline-block;margin-left:5px;font-size:9px;font-weight:700;color:var(--gold-light);background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:8px;padding:1px 6px;white-space:nowrap" title="Not yet entered in the Completed Projects sheet — pulled from the Confirmed quotation '${valueFromQuotation.desc}'">📋 from quote</span>`:''}
+              ${valueFromQuotation?`<span style="display:inline-block;margin-left:5px;font-size:11px;font-weight:700;color:var(--gold-light);background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:8px;padding:1px 6px;white-space:nowrap" title="Not yet entered in the Completed Projects sheet — pulled from the Confirmed quotation '${valueFromQuotation.desc}'">📋 from quote</span>`:''}
             </td>
-            <td style="font-size:11px;color:var(--text3)">${r[3]||'—'}</td>
-            <td style="font-size:11px;color:var(--text3)">${r[4]||'—'}</td>
-            <td style="font-size:12px;color:${billed==='no'?'#e07070':billed==='unknown'?'var(--gold-light)':'var(--text3)'}">
-              ${billed==='yes' ? '<span style="color:#6dcc95;font-weight:700">✓</span>'
-                : billed==='no' ? `<span style="color:#e07070;font-weight:700">✗</span> ${val>0?`$${val.toLocaleString()}`:'Yet to bill'}`
+            <td style="font-size:12.5px;color:var(--text3)">${r[3]||'—'}</td>
+            <td style="font-size:12.5px;color:var(--text3)">${r[4]||'—'}</td>
+            <td style="font-size:13.5px;color:${billed==='no'?'#B3221A':billed==='unknown'?'var(--gold-light)':'var(--text3)'}">
+              ${billed==='yes' ? '<span style="color:#17693A;font-weight:700">✓</span>'
+                : billed==='no' ? `<span style="color:#B3221A;font-weight:700">✗</span> ${val>0?`$${val.toLocaleString()}`:'Yet to bill'}`
                 : '?'}
             </td>
-            <td style="font-size:12px;color:${received==='no'?'#e0a050':received==='unknown'?'var(--gold-light)':'var(--text3)'}">
-              ${received==='yes' ? '<span style="color:#6dcc95;font-weight:700">✓</span>'
-                : received==='no' ? `<span style="color:#e07070;font-weight:700">✗</span> ${balanceRemaining>0?`$${balanceRemaining.toLocaleString()}`:'Yet to receive'}`
+            <td style="font-size:13.5px;color:${received==='no'?'#944E00':received==='unknown'?'var(--gold-light)':'var(--text3)'}">
+              ${received==='yes' ? '<span style="color:#17693A;font-weight:700">✓</span>'
+                : received==='no' ? `<span style="color:#B3221A;font-weight:700">✗</span> ${balanceRemaining>0?`$${balanceRemaining.toLocaleString()}`:'Yet to receive'}`
                 : '?'}
             </td>
           </tr>`).join('')}
@@ -3652,7 +3700,7 @@ function renderWorksFromCache() {
   document.getElementById('acc-clients-meta').textContent = `${allClients.length} clients`;
   document.getElementById('works-clients-wrap').innerHTML = `
     <div style="padding:12px 0 8px;display:flex;flex-wrap:wrap;gap:8px">
-      ${allClients.map(c=>`<span class="tag tag-grey" style="font-size:12px">${c}</span>`).join('')}
+      ${allClients.map(c=>`<span class="tag tag-grey" style="font-size:13.5px">${c}</span>`).join('')}
     </div>`;
 }
 
@@ -4024,31 +4072,31 @@ function renderCosts() {
       const hasAlt = item.alt && item.alt.length > 0;
       const isCheapest = hasAlt; // this item IS the cheapest since alts are higher
       const supplierBadge = item.supplier
-        ? `<span class="tag tag-grey" style="font-size:10px">${item.supplier}</span>`
-        : '<span style="color:var(--text3);font-size:11px">—</span>';
+        ? `<span class="tag tag-grey" style="font-size:12px">${item.supplier}</span>`
+        : '<span style="color:var(--text3);font-size:12.5px">—</span>';
       const altHTML = hasAlt ? item.alt.map(a =>
-        `<div style="font-size:11px;color:var(--text3);padding-left:4px;margin-top:2px">
+        `<div style="font-size:12.5px;color:var(--text3);padding-left:4px;margin-top:2px">
           Also: $${a.price.toFixed(2)} — ${a.supplier||'other'}
          </div>`
       ).join('') : '';
       const staleWarn = item.updated && isStale(item.updated)
-        ? '<span style="font-size:10px;color:#e0a050;margin-left:4px">⚠ old price</span>' : '';
+        ? '<span style="font-size:12px;color:#944E00;margin-left:4px">⚠ old price</span>' : '';
 
       return `<tr>
-        <td style="font-size:12px${isCheapest?' ;font-weight:600':''}">
+        <td style="font-size:13.5px${isCheapest?' ;font-weight:600':''}">
           ${item.name}
           ${staleWarn}
           ${altHTML}
         </td>
-        <td style="font-size:11px;color:var(--text3)">${item.unit}</td>
-        <td style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;
-            color:${isCheapest?'#6dcc95':'var(--text)'}">
-          ${item.price > 0 ? `$${item.price.toFixed(2)}` : '<span style="color:var(--text3);font-size:11px">TBC</span>'}
-          ${isCheapest?'<span style="font-size:10px;color:#6dcc95;font-weight:400;margin-left:4px">✓ cheapest</span>':''}
+        <td style="font-size:12.5px;color:var(--text3)">${item.unit}</td>
+        <td style="font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;
+            color:${isCheapest?'#17693A':'var(--text)'}">
+          ${item.price > 0 ? `$${item.price.toFixed(2)}` : '<span style="color:var(--text3);font-size:12.5px">TBC</span>'}
+          ${isCheapest?'<span style="font-size:12px;color:#17693A;font-weight:400;margin-left:4px">✓ cheapest</span>':''}
         </td>
-        <td style="font-size:11px;color:var(--text3)">${item.updated||'—'}</td>
+        <td style="font-size:12.5px;color:var(--text3)">${item.updated||'—'}</td>
         <td>${supplierBadge}</td>
-        ${item.perM2 ? `<td style="font-size:11px;color:var(--text3)">$${item.perM2.toFixed(2)}/m²</td>` : '<td></td>'}
+        ${item.perM2 ? `<td style="font-size:12.5px;color:var(--text3)">$${item.perM2.toFixed(2)}/m²</td>` : '<td></td>'}
       </tr>`;
     }).join('');
 
@@ -4060,7 +4108,7 @@ function renderCosts() {
             <span class="acc-title">${trade.label}</span>
           </div>
           <div class="acc-right">
-            <span class="acc-meta" style="color:var(--text3);font-size:11px">${trade.items.length} items</span>
+            <span class="acc-meta" style="color:var(--text3);font-size:12.5px">${trade.items.length} items</span>
             <span class="acc-chevron" id="acc-costs-${trade.id}-chevron">▸</span>
           </div>
         </div>
@@ -4144,7 +4192,7 @@ function runCostsLookup() {
   if (!input || !resultsEl) return;
   const lines = input.value.split('\n').map(l => l.trim()).filter(Boolean);
   if (lines.length === 0) {
-    resultsEl.innerHTML = `<div style="font-size:12px;color:var(--text3)">Enter at least one material above.</div>`;
+    resultsEl.innerHTML = `<div style="font-size:13.5px;color:var(--text3)">Enter at least one material above.</div>`;
     if (pdfBtn) pdfBtn.style.display = 'none';
     lastLookupResults = [];
     return;
@@ -4178,8 +4226,8 @@ function runCostsLookup() {
   const rowsHTML = lastLookupResults.map(r => {
     if (r.status === 'nomatch') {
       return `<tr>
-        <td style="font-size:12px">${r.query}</td>
-        <td colspan="3" style="font-size:12px;color:var(--text3)">No match found — check the sheet directly for this one.</td>
+        <td style="font-size:13.5px">${r.query}</td>
+        <td colspan="3" style="font-size:13.5px;color:var(--text3)">No match found — check the sheet directly for this one.</td>
       </tr>`;
     }
 
@@ -4191,16 +4239,16 @@ function runCostsLookup() {
         ? item.alt.map(a => `${a.supplier||'other'} $${a.price.toFixed(2)}`).join(', ')
         : '—';
       return `<tr>
-        <td style="font-size:12px">${r.query}${lowConfidence?'<div style="font-size:10px;color:var(--gold-light)">approximate match — verify</div>':''}</td>
-        <td style="font-size:12px">
-          <span class="tag tag-grey" style="font-size:10px">${trade.icon} ${trade.label}</span>
+        <td style="font-size:13.5px">${r.query}${lowConfidence?'<div style="font-size:12px;color:var(--gold-light)">approximate match — verify</div>':''}</td>
+        <td style="font-size:13.5px">
+          <span class="tag tag-grey" style="font-size:12px">${trade.icon} ${trade.label}</span>
           <div style="margin-top:2px">${item.name}</div>
         </td>
-        <td style="font-size:13px;font-weight:700;color:#6dcc95">
+        <td style="font-size:14.5px;font-weight:700;color:#17693A">
           ${priceFmt}
-          <div style="font-size:11px;font-weight:400;color:var(--text2)">${item.supplier || 'supplier not on file'}</div>
+          <div style="font-size:12.5px;font-weight:400;color:var(--text2)">${item.supplier || 'supplier not on file'}</div>
         </td>
-        <td style="font-size:11px;color:var(--text3)">${altFmt}</td>
+        <td style="font-size:12.5px;color:var(--text3)">${altFmt}</td>
       </tr>`;
     }
 
@@ -4209,13 +4257,13 @@ function runCostsLookup() {
     const optionsHTML = r.candidates.map(({item, trade}) => {
       const priceFmt = item.price > 0 ? `$${item.price.toFixed(2)}` : 'TBC';
       return `<div style="margin-bottom:4px">
-        <span class="tag tag-grey" style="font-size:10px">${trade.icon} ${trade.label}</span>
-        ${item.name} — <strong style="color:#6dcc95">${priceFmt}</strong> ${item.supplier?`(${item.supplier})`:''}
+        <span class="tag tag-grey" style="font-size:12px">${trade.icon} ${trade.label}</span>
+        ${item.name} — <strong style="color:#17693A">${priceFmt}</strong> ${item.supplier?`(${item.supplier})`:''}
       </div>`;
     }).join('');
     return `<tr>
-      <td style="font-size:12px">${r.query}<div style="font-size:10px;color:var(--gold-light)">multiple matches — which spec?</div></td>
-      <td colspan="3" style="font-size:12px">${optionsHTML}</td>
+      <td style="font-size:13.5px">${r.query}<div style="font-size:12px;color:var(--gold-light)">multiple matches — which spec?</div></td>
+      <td colspan="3" style="font-size:13.5px">${optionsHTML}</td>
     </tr>`;
   }).join('');
 
@@ -4311,9 +4359,9 @@ function renderSubcons(){
   const list=document.getElementById('subcon-list');
   const filtered=filter?subcons.filter(s=>s.trade===filter):subcons;
   const stars=r=>'★'.repeat(r)+'☆'.repeat(4-r);
-  const sc=r=>r>=4?'#6dcc95':r>=3?'#D4AF37':r>=2?'#e0a050':'#e07070';
-  if(!filtered.length){list.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px">No subcontractors yet. Click + Add Subcontractor to start.</div>';return;}
-  list.innerHTML=filtered.map(s=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="flex:1"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">${s.name}</span><span style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:2px 8px;font-size:11px;color:var(--text2)">${s.trade||'-'}</span>${s.rating?'<span style="font-size:12px;color:'+sc(s.rating)+'">'+stars(s.rating)+'</span>':''}</div>${s.contact?'<div style="font-size:12px;color:var(--text2)">'+s.contact+(s.phone?' &nbsp;&bull; '+s.phone:'')+'</div>':''}${s.projects?'<div style="font-size:12px;color:var(--text3);margin-top:4px">Projects: '+s.projects+'</div>':''}${s.notes?'<div style="font-size:12px;color:var(--text3);margin-top:4px;font-style:italic">'+s.notes+'</div>':''}</div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="editSubcon('${s.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;cursor:pointer">Edit</button><button onclick="deleteSubcon('${s.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid #4a1010;background:transparent;color:#e07070;font-size:11px;cursor:pointer">Delete</button></div></div></div>`).join('');
+  const sc=r=>r>=4?'#17693A':r>=3?'#7A5C08':r>=2?'#944E00':'#B3221A';
+  if(!filtered.length){list.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-size:14.5px">No subcontractors yet. Click + Add Subcontractor to start.</div>';return;}
+  list.innerHTML=filtered.map(s=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="flex:1"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap"><span style="font-size:15.5px;font-weight:500">${s.name}</span><span style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:2px 8px;font-size:12.5px;color:var(--text2)">${s.trade||'-'}</span>${s.rating?'<span style="font-size:13.5px;color:'+sc(s.rating)+'">'+stars(s.rating)+'</span>':''}</div>${s.contact?'<div style="font-size:13.5px;color:var(--text2)">'+s.contact+(s.phone?' &nbsp;&bull; '+s.phone:'')+'</div>':''}${s.projects?'<div style="font-size:13.5px;color:var(--text3);margin-top:4px">Projects: '+s.projects+'</div>':''}${s.notes?'<div style="font-size:13.5px;color:var(--text3);margin-top:4px;font-style:italic">'+s.notes+'</div>':''}</div><div style="display:flex;gap:6px;flex-shrink:0"><button onclick="editSubcon('${s.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer">Edit</button><button onclick="deleteSubcon('${s.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid #FBE2DF;background:transparent;color:#B3221A;font-size:12.5px;cursor:pointer">Delete</button></div></div></div>`).join('');
 }
 function setRating(r){document.getElementById('sc-rating').value=r;document.querySelectorAll('.rating-btn').forEach(b=>{const a=parseInt(b.dataset.r)===r;b.style.background=a?'#D4AF37':'var(--bg)';b.style.color=a?'#000':'var(--text2)';b.style.borderColor=a?'#D4AF37':'var(--border)';});}
 function openSubconModal(id){
@@ -4354,7 +4402,7 @@ async function loadDeployments(forceRefresh) {
 
   if (!DEPLOY_SHEET_ID || DEPLOY_SHEET_ID === 'YOUR_DEPLOYMENT_SHEET_ID_HERE') {
     document.getElementById('deploy-body').innerHTML =
-      '<tr><td colspan="9" style="padding:24px;text-align:center;color:var(--text3);font-size:13px">⚙ Deployment Sheet ID not configured.</td></tr>';
+      '<tr><td colspan="9" style="padding:24px;text-align:center;color:var(--text3);font-size:14.5px">⚙ Deployment Sheet ID not configured.</td></tr>';
     document.getElementById('deploy-sync').textContent = 'Not configured';
     return;
   }
@@ -4388,7 +4436,7 @@ async function loadDeployments(forceRefresh) {
   } catch(e) {
     document.getElementById('deploy-sync').textContent = 'Could not load';
     document.getElementById('deploy-body').innerHTML =
-      `<tr><td colspan="9" style="padding:24px;text-align:center;color:#e07070;font-size:13px">⚠ Could not load Deployment Log. Make sure the sheet is shared (Anyone with link → Viewer) and the tab is named exactly "Deployment Log".<br><small style="color:var(--text3)">${e.message}</small></td></tr>`;
+      `<tr><td colspan="9" style="padding:24px;text-align:center;color:#B3221A;font-size:14.5px">⚠ Could not load Deployment Log. Make sure the sheet is shared (Anyone with link → Viewer) and the tab is named exactly "Deployment Log".<br><small style="color:var(--text3)">${e.message}</small></td></tr>`;
   }
 }
 
@@ -4437,25 +4485,25 @@ function renderDeployments() {
 
   const body = document.getElementById('deploy-body');
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3);font-size:13px">No records match. Try adjusting your filters.</td></tr>';
+    body.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3);font-size:14.5px">No records match. Try adjusting your filters.</td></tr>';
     return;
   }
 
   body.innerHTML = rows.map(r => {
     const photoLinks = [
-      r[9] ? r[9].split(', ').map((u,i) => `<a href="${u}" target="_blank" style="color:var(--gold);font-size:11px;margin-right:4px">📷${i+1}</a>`).join('') : '',
-      r[10] ? `<a href="${r[10]}" target="_blank" style="color:var(--gold);font-size:11px">🤳</a>` : '',
-      r[11] ? `<a href="${r[11]}" target="_blank" style="color:var(--text3);font-size:11px">✍</a>` : '',
+      r[9] ? r[9].split(', ').map((u,i) => `<a href="${u}" target="_blank" style="color:var(--gold);font-size:12.5px;margin-right:4px">📷${i+1}</a>`).join('') : '',
+      r[10] ? `<a href="${r[10]}" target="_blank" style="color:var(--gold);font-size:12.5px">🤳</a>` : '',
+      r[11] ? `<a href="${r[11]}" target="_blank" style="color:var(--text3);font-size:12.5px">✍</a>` : '',
     ].join('');
     return `<tr>
-      <td style="font-size:12px;white-space:nowrap">${r[1]||'—'}</td>
-      <td style="font-size:13px;font-weight:600">${r[3]||'—'}</td>
-      <td><span class="tag tag-grey" style="font-size:11px">${r[4]||'—'}</span></td>
-      <td style="font-size:12px">${r[2]||'—'}</td>
-      <td style="font-size:12px;color:var(--text3)">${r[5]||'—'}</td>
-      <td style="font-size:12px;color:var(--text3)">${r[6]||'—'}</td>
-      <td style="font-size:12px">${r[8]||'—'}</td>
-      <td style="font-size:11px;color:var(--text2);max-width:180px">${r[7]||'—'}</td>
+      <td style="font-size:13.5px;white-space:nowrap">${r[1]||'—'}</td>
+      <td style="font-size:14.5px;font-weight:600">${r[3]||'—'}</td>
+      <td><span class="tag tag-grey" style="font-size:12.5px">${r[4]||'—'}</span></td>
+      <td style="font-size:13.5px">${r[2]||'—'}</td>
+      <td style="font-size:13.5px;color:var(--text3)">${r[5]||'—'}</td>
+      <td style="font-size:13.5px;color:var(--text3)">${r[6]||'—'}</td>
+      <td style="font-size:13.5px">${r[8]||'—'}</td>
+      <td style="font-size:12.5px;color:var(--text2);max-width:180px">${r[7]||'—'}</td>
       <td style="white-space:nowrap">${photoLinks||'—'}</td>
     </tr>`;
   }).join('');
@@ -4644,7 +4692,7 @@ async function loadFleet() {
   const kpis = document.getElementById('fleet-kpis');
   const veh  = document.getElementById('fleet-vehicles');
   sync.textContent = 'Loading…';
-  veh.innerHTML = '<div style="padding:20px;color:var(--text3);font-size:13px">Connecting to TrackSolid Pro…</div>';
+  veh.innerHTML = '<div style="padding:20px;color:var(--text3);font-size:14.5px">Connecting to TrackSolid Pro…</div>';
 
   try {
     // Get device list
@@ -4653,7 +4701,7 @@ async function loadFleet() {
 
     const devices = devData.data.list || devData.data || [];
     if (!devices.length) {
-      veh.innerHTML = '<div style="padding:20px;color:var(--text3);font-size:13px">No vehicles found in your account.</div>';
+      veh.innerHTML = '<div style="padding:20px;color:var(--text3);font-size:14.5px">No vehicles found in your account.</div>';
       return;
     }
 
@@ -4676,7 +4724,7 @@ async function loadFleet() {
 
     kpis.innerHTML = `
       <div class="quot-kpi hl"><div class="kpi-label">Total Vehicles</div><div class="kpi-val">${devices.length}</div></div>
-      <div class="quot-kpi"><div class="kpi-label">Moving</div><div class="kpi-val" style="color:#6dcc95">${moving}</div></div>
+      <div class="quot-kpi"><div class="kpi-label">Moving</div><div class="kpi-val" style="color:#17693A">${moving}</div></div>
       <div class="quot-kpi"><div class="kpi-label">At Base</div><div class="kpi-val" style="color:var(--gold)">${atBase}</div></div>
       <div class="quot-kpi"><div class="kpi-label">Offline</div><div class="kpi-val" style="color:var(--text3)">${offline}</div></div>
     `;
@@ -4702,19 +4750,19 @@ async function loadFleet() {
           <span class="vehicle-icon">🚛</span>
           <span class="vehicle-name">${name}</span>
           <span class="vehicle-status ${statusClass}">${statusLabel}</span>
-          ${mapUrl ? `<a href="${mapUrl}" target="_blank" onclick="event.stopPropagation()" class="btn" style="font-size:10px;padding:3px 8px">📍 Map</a>` : ''}
-          <span id="vc-${imei}" style="color:var(--text3);font-size:12px;margin-left:4px">▸</span>
+          ${mapUrl ? `<a href="${mapUrl}" target="_blank" onclick="event.stopPropagation()" class="btn" style="font-size:12px;padding:3px 8px">📍 Map</a>` : ''}
+          <span id="vc-${imei}" style="color:var(--text3);font-size:13.5px;margin-left:4px">▸</span>
         </div>
         <div class="vehicle-body" id="vb-${imei}" style="display:none">
           <div class="vehicle-meta">
             <div class="vehicle-meta-item"><div class="vehicle-meta-label">Driver</div><div class="vehicle-meta-val">${driver}</div></div>
             <div class="vehicle-meta-item"><div class="vehicle-meta-label">Speed</div><div class="vehicle-meta-val">${speed} km/h</div></div>
             <div class="vehicle-meta-item"><div class="vehicle-meta-label">Mileage</div><div class="vehicle-meta-val">${dist}</div></div>
-            <div class="vehicle-meta-item"><div class="vehicle-meta-label">Last Update</div><div class="vehicle-meta-val" style="font-size:12px">${lastUpdate}</div></div>
-            <div class="vehicle-meta-item"><div class="vehicle-meta-label">IMEI</div><div class="vehicle-meta-val" style="font-size:11px">${imei}</div></div>
+            <div class="vehicle-meta-item"><div class="vehicle-meta-label">Last Update</div><div class="vehicle-meta-val" style="font-size:13.5px">${lastUpdate}</div></div>
+            <div class="vehicle-meta-item"><div class="vehicle-meta-label">IMEI</div><div class="vehicle-meta-val" style="font-size:12.5px">${imei}</div></div>
             <div class="vehicle-meta-item"><div class="vehicle-meta-label">At Base (47 TVL)</div><div class="vehicle-meta-val">${atB ? '✅ Yes' : '❌ No'}</div></div>
           </div>
-          <div style="font-size:11px;color:var(--text3);margin-top:4px">
+          <div style="font-size:12.5px;color:var(--text3);margin-top:4px">
             ${lat ? `Coordinates: ${lat.toFixed(5)}, ${lng.toFixed(5)}` : 'No location data'}
           </div>
         </div>
@@ -4726,7 +4774,7 @@ async function loadFleet() {
 
   } catch(e) {
     sync.textContent = 'Error';
-    veh.innerHTML = `<div style="padding:20px;color:#e07070;font-size:13px">⚠ Could not load fleet data: ${e.message}</div>`;
+    veh.innerHTML = `<div style="padding:20px;color:#B3221A;font-size:14.5px">⚠ Could not load fleet data: ${e.message}</div>`;
   }
 }
 
