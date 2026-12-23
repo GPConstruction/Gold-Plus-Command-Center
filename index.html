@@ -335,6 +335,7 @@
   <button onclick="switchTab('inspections')">Inspections <span class="badge" id="insp-badge">0</span></button>
   <button onclick="switchTab('payments')">Payments <span class="badge" id="pay-badge">0</span></button>
   <button onclick="switchTab('workers')">Worker List</button>
+  <button onclick="switchTab('airtickets')">✈ Air Tickets</button>
   <button onclick="switchTab('overheads')">Overheads</button>
   <button onclick="switchTab('subcons')">Subcontractors</button>
   <button onclick="switchTab('costs')">Material Costs</button>
@@ -377,6 +378,31 @@
         <div class="expiry-stat"><div class="stat-num gold" id="imp-count-120">–</div><div class="stat-label">Expiring within 4 months</div></div>
       </div>
       <div id="imp-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ── CSOC Expiring accordion ── -->
+  <div class="acc-item" id="acc-csoc">
+    <div class="acc-header" onclick="toggleAccordion('csoc')">
+      <div class="acc-left">
+        <span class="acc-icon">🦺</span>
+        <span class="acc-title">CSOC — Expired, Expiring or Not Gone</span>
+      </div>
+      <div class="acc-right">
+        <span class="acc-meta" id="acc-csoc-meta">–</span>
+        <span class="acc-badge" id="acc-csoc-badge">0</span>
+        <span class="acc-chevron" id="acc-csoc-chevron">▸</span>
+      </div>
+    </div>
+    <div class="acc-body" id="acc-csoc-body" style="display:none">
+      <div class="alert-banner">
+        <div class="alert-icon">🦺</div>
+        <div class="alert-text">
+          <strong id="csoc-summary-text">Loading…</strong><br>
+          Construction Safety Orientation Course: retake every 2 years (6 years or less in construction) or every 4 years (more than 6 years). MOM will not renew a Work Permit unless the CSOC is valid for more than 1 month on the day of renewal.
+        </div>
+      </div>
+      <div id="csoc-table-wrap"></div>
     </div>
   </div>
 
@@ -560,6 +586,7 @@
     <div style="font-size:12.5px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;color:var(--color-text-tertiary,#5E5C55)">What's monitored in this section</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px">
       <div>&#10003; Work permit expiry <span style="opacity:.85">(within 4 months)</span></div>
+      <div>&#10003; CSOC <span style="opacity:.85">(expired, within 4 months, or not gone / no record)</span></div>
       <div>&#10003; Coretrade eligibility <span style="opacity:.85">(eligible now)</span></div>
       <div>&#10003; COE expiry <span style="opacity:.85">(within 6 months)</span></div>
       <div>&#10003; Vehicle insurance <span style="opacity:.85">(within 2 months)</span></div>
@@ -923,7 +950,7 @@
 <div class="panel" id="panel-workers">
   <div class="section-header">
     <h2>Worker List</h2>
-    <p>Gold Plus Construction Pte Ltd — Workers Name List. Work permit expiry dates highlighted in red if within 90 days. Skill columns show certified trades.</p>
+    <p>Gold Plus Construction Pte Ltd — Workers Name List. Work permit and CSOC expiry dates highlighted in red if within 90 days. Skill columns show certified trades.</p>
   </div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
     <button class="btn btn-gold" onclick="loadWorkerSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
@@ -974,12 +1001,34 @@
         <th onclick="sortWorkers('fin')" data-col="fin">FIN / IC No.</th>
         <th onclick="sortWorkers('wp')" data-col="wp">WP / SP No.</th>
         <th onclick="sortWorkers('expiry')" data-col="expiry">WP Expiry</th>
+        <th onclick="sortWorkers('csoc')" data-col="csoc">CSOC Expiry</th>
         <th>Skills</th>
       </tr></thead>
       <tbody id="worker-body"></tbody>
     </table>
   </div>
-  <div class="notice" style="margin-top:16px;">Data sourced from Worker List GPC (Gold Plus Drive). Work permit expiries within 90 days are flagged red. This is an internal planning view only.</div>
+  <div class="notice" style="margin-top:16px;">Data sourced from Worker List GPC (Gold Plus Drive). Work permit and CSOC expiries within 90 days are flagged red. This is an internal planning view only.</div>
+</div>
+
+<!-- ═══ AIR TICKETS ═══ -->
+<div class="panel" id="panel-airtickets">
+  <div class="section-header">
+    <h2>✈ Air Tickets &amp; Home Leave</h2>
+    <p>Tickets bought for workers going home and coming back to Singapore: what was spent, what to claim from each worker, and how long since each one was last home.</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn btn-gold" onclick="loadAirTickets(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
+    <span id="air-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
+    <a href="https://docs.google.com/spreadsheets/d/1bTvoD5ulZgoO1qEEqiQPSJKD1qh7ZFNqX2Arbps1k4M/edit#gid=20261223" target="_blank" class="btn" style="font-size:12.5px">Add or edit tickets ↗</a>
+    <select class="filter-select" id="air-year" onchange="renderAirTickets()"><option value="">All years</option></select>
+  </div>
+  <div id="air-warn"></div>
+  <div class="oh-kpi-grid" id="air-kpis"></div>
+  <div class="oh-subhead">Tickets bought</div>
+  <div id="air-trips" style="margin-bottom:24px"></div>
+  <div class="oh-subhead">Home leave by worker</div>
+  <div id="air-leave"></div>
+  <div class="notice" style="margin-top:16px;">Read-only. Enter tickets in the "Air Tickets" tab of the Worker List sheet, one row per trip. Tickets are counted in the year the worker left Singapore.</div>
 </div>
 
 <!-- ═══ OVERHEADS ═══ -->
@@ -1249,6 +1298,7 @@ function switchTab(tab) {
   if (tab==='deployments') loadDeployments();
   if (tab==='inspections') renderInspections();
   if (tab==='workers') loadWorkerSheet(false);
+  if (tab==='airtickets') loadAirTickets(false);
   if (tab==='important') renderImportant();
   if (tab==='overheads') loadOverheadSheet(false);
   if (tab==='subcons') renderSubcons();
@@ -1352,6 +1402,7 @@ function updateBadges() {
 // ══════════════════════════════════════════
 function renderImportant() {
   const now = new Date();
+  const csocDue = renderCsoc();
   const workers120 = WORKERS.filter(w => {
     const d = parseExpiry(w.expiry);
     if (!d) return false;
@@ -1392,10 +1443,6 @@ function renderImportant() {
   document.getElementById('imp-summary-text').textContent = summaryText;
 
   const wrap = document.getElementById('imp-table-wrap');
-  if (count120 === 0) {
-    wrap.innerHTML = '<div class="no-results" style="padding:40px;color:var(--text3);text-align:center;font-size:14.5px;">✅ No work permits expiring within the next 4 months.</div>';
-    return;
-  }
 
   // Group into urgency buckets
   const critical  = workers120.filter(w => !isExpired(w.expiry) && daysUntil(w.expiry) <= 30);
@@ -1421,7 +1468,7 @@ function renderImportant() {
     html += buildImpTable(upcoming);
   }
 
-  wrap.innerHTML = html;
+  wrap.innerHTML = html || '<div class="no-results" style="padding:40px;color:var(--text3);text-align:center;font-size:14.5px;">✅ No work permits expiring within the next 4 months.</div>';
 
   // ── COE Expiry ──
   const COE_MONTHS = 7;
@@ -1744,7 +1791,7 @@ function renderImportant() {
   const _isGstMonth=_gstMonths.includes(_curMonth);
   const _daysToGstEnd=_isGstMonth?new Date(_now.getFullYear(),_curMonth+1,0).getDate()-_curDay:999;
   const _gstDue=_isGstMonth&&_daysToGstEnd<=21;
-  const totalAlerts = count120+coeLorries.length+cntVehIns+cntRoadTax+cntLicence+cntWIIns+(noCoretrade.filter(w=>w.isEligible).length)+_progressDue.length+(_gstDue?1:0);
+  const totalAlerts = count120+csocDue+coeLorries.length+cntVehIns+cntRoadTax+cntLicence+cntWIIns+(noCoretrade.filter(w=>w.isEligible).length)+_progressDue.length+(_gstDue?1:0);
   const gstAcc=document.getElementById('acc-gst');
   if(gstAcc){
     const qn={2:'Q1 (Jan-Mar)',5:'Q2 (Apr-Jun)',8:'Q3 (Jul-Sep)',11:'Q4 (Oct-Dec)'};
@@ -1772,6 +1819,80 @@ function renderImportant() {
   impBadge.textContent = totalAlerts > 0 ? totalAlerts : '';
   impBadge.style.background = totalAlerts > 0 ? '#FBE2DF' : '';
   impBadge.style.color = totalAlerts > 0 ? '#B3221A' : '';
+}
+
+// ── CSOC expiry (dates come from the "CSOC Expiry Date" column of the Worker List) ──
+// Accepts 5 Aug 2027, 05/08/2027 or 5.8.2027 (day first) and returns dd/mm/yyyy, or '' if unreadable
+function normaliseDate(str) {
+  const t = (str || '').trim();
+  let m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  let d, mo, y;
+  if (m) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else {
+    m = t.match(/^(\d{1,2})[\s\-]+([A-Za-z]{3})[A-Za-z]*[\s\-,]+(\d{4})$/);
+    if (!m) return '';
+    d = +m[1]; y = +m[3];
+    mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase()) + 1;
+  }
+  const dt = new Date(y, mo-1, d);
+  if (mo < 1 || dt.getMonth() !== mo-1 || dt.getDate() !== d) return '';
+  return String(d).padStart(2,'0') + '/' + String(mo).padStart(2,'0') + '/' + y;
+}
+
+// Singaporeans and anyone marked "Not required" in the CSOC Status column are left out
+const csocNeeded = w => w.nationality !== 'Singaporean' && !/^not required$/i.test(w.csocStatus || '');
+
+function csocNoDateLabel(w) {
+  if (!csocNeeded(w)) return `<span style="color:var(--text3)">${w.csocStatus ? 'Not required' : '—'}</span>`;
+  if (/^booked$/i.test(w.csocStatus || '')) return '<span class="days-pill warning">Booked</span>';
+  if (/^not gone/i.test(w.csocStatus || '')) return '<span class="days-pill critical">Not gone yet</span>';
+  return '<span class="days-pill critical">No record</span>';
+}
+
+// Draws the CSOC section and returns how many need action:
+// expired, expiring within 4 months, or not gone / no record
+function renderCsoc() {
+  const needed = WORKERS.filter(csocNeeded);
+  const due = needed.filter(w => w.csoc && daysUntil(w.csoc) <= 120).sort((a,b) => parseExpiry(a.csoc) - parseExpiry(b.csoc));
+  const expired  = due.filter(w => isExpired(w.csoc));
+  const critical = due.filter(w => !isExpired(w.csoc) && daysUntil(w.csoc) <= 30);
+  const later    = due.filter(w => daysUntil(w.csoc) > 30);
+  const notGone  = needed.filter(w => !w.csoc);
+  const total = due.length + notGone.length;
+
+  const parts = [];
+  if (expired.length) parts.push(`${expired.length} EXPIRED`);
+  if (due.length - expired.length) parts.push(`${due.length - expired.length} expiring`);
+  if (notGone.length) parts.push(`${notGone.length} not gone / no record`);
+  const meta = document.getElementById('acc-csoc-meta');
+  meta.textContent = parts.join(' · ') || 'All clear';
+  meta.style.color = !total ? 'var(--green)' : expired.length || critical.length || notGone.length ? '#B3221A' : '#944E00';
+  document.getElementById('acc-csoc-badge').textContent = total;
+
+  const say = [];
+  if (expired.length) say.push(`${expired.length} CSOC already EXPIRED.`);
+  if (due.length - expired.length) say.push(`${due.length - expired.length} expiring within 4 months.`);
+  if (notGone.length) say.push(`${notGone.length} not gone for CSOC, or no date recorded in the Worker List.`);
+  document.getElementById('csoc-summary-text').textContent = say.join(' ') || 'Every worker has a valid CSOC. All clear.';
+
+  const table = list => `<div class="card" style="margin-bottom:16px"><div style="overflow-x:auto"><table>
+    <thead><tr><th>#</th><th>Name</th><th>Nationality</th><th>CSOC Expiry</th><th>Status</th><th>WP Expiry</th></tr></thead>
+    <tbody>${list.map(w => `<tr>
+      <td style="color:var(--text3)">${w.ref}</td>
+      <td><strong>${w.name}</strong></td>
+      <td><span class="tag tag-grey">${w.nationality}</span></td>
+      <td class="expiry-warn" style="font-size:13.5px">${w.csoc || '—'}</td>
+      <td>${w.csoc ? daysPillHTML(w.csoc) : csocNoDateLabel(w)}${w.csoc && /^booked$/i.test(w.csocStatus || '') ? ' <span class="days-pill warning">Booked</span>' : ''}</td>
+      <td style="font-size:13.5px">${w.expiry || '—'}</td>
+    </tr>`).join('')}</tbody></table></div></div>`;
+  const section = (title, list, cls) => list.length ? `<div class="imp-section-title">${title} <span class="imp-count ${cls}">${list.length}</span></div>${table(list)}` : '';
+  document.getElementById('csoc-table-wrap').innerHTML =
+    section('⛔ EXPIRED — CSOC already expired', expired, '') +
+    section('🔴 Critical — Expiring within 30 days', critical, '') +
+    section('🟡 Upcoming — Expiring within 31–120 days', later, 'gold') +
+    section('🔴 Not gone for CSOC / no record', notGone, '') +
+    (notGone.length ? '<div class="notice" style="margin-bottom:12px">To clear a name: fill in the "CSOC Expiry Date" column in the Worker List, or set "CSOC Status" to Not required.</div>' : '');
+  return total;
 }
 
 function toggleAccordion(id) {
@@ -2156,7 +2277,7 @@ function renderWorkers() {
 
   list = list.slice().sort((a,b) => {
     let av = a[workerSortCol], bv = b[workerSortCol];
-    if (workerSortCol==='expiry') { av = parseExpiry(av)||new Date(0); bv = parseExpiry(bv)||new Date(0); }
+    if (workerSortCol==='expiry' || workerSortCol==='csoc') { av = parseExpiry(av)||new Date(0); bv = parseExpiry(bv)||new Date(0); }
     if (av < bv) return -workerSortDir;
     if (av > bv) return workerSortDir;
     return 0;
@@ -2173,12 +2294,12 @@ function renderWorkers() {
 
   const b = document.getElementById('worker-body');
   if (!list.length) {
-    b.innerHTML = '<tr><td colspan="8" class="no-results">No workers match your filters.</td></tr>';
+    b.innerHTML = '<tr><td colspan="9" class="no-results">No workers match your filters.</td></tr>';
     return;
   }
 
   b.innerHTML = Object.entries(groups).map(([nat, workers]) => {
-    const header = `<tr class="nat-header"><td colspan="8">Nationality: ${nat} — ${workers.length} worker${workers.length!==1?'s':''}</td></tr>`;
+    const header = `<tr class="nat-header"><td colspan="9">Nationality: ${nat} — ${workers.length} worker${workers.length!==1?'s':''}</td></tr>`;
     const rows = workers.map(w => {
       const skillPills = SKILLS.map(s => `<span class="skill-pill${w.skills.includes(s)?' has':''}">${s}</span>`).join('');
       const ec = expiryClass(w.expiry);
@@ -2195,6 +2316,7 @@ function renderWorkers() {
         <td style="font-family:monospace;font-size:13.5px">${w.fin}</td>
         <td style="font-family:monospace;font-size:13.5px">${w.wp}</td>
         <td class="${ec}" style="font-size:13.5px">${w.expiry}${ec==='expiry-warn'?' ⚠':''}</td>
+        <td class="${expiryClass(w.csoc)}" style="font-size:13.5px">${w.csoc ? w.csoc + (expiryClass(w.csoc)==='expiry-warn'?' ⚠':'') : csocNoDateLabel(w)}</td>
         <td style="max-width:300px">${skillPills}</td>
       </tr>`;
     }).join('');
@@ -3312,6 +3434,10 @@ function renderWorkersFromSheet() {
     return raw ? raw.replace('Nationality:','').trim() : null;
   }
 
+  // CSOC expiry column is found by its header name, so it can sit in any column of the sheet
+  const csocCol = rows[headerRow].findIndex(h => /csoc\s*expiry/i.test(h || ''));
+  const csocStatusCol = rows[headerRow].findIndex(h => /csoc\s*status/i.test(h || ''));
+
   const workers = [];
   // Check header row itself for nationality (e.g. title row contains "Nationality: Bangladeshi")
   let currentNat = '';
@@ -3327,7 +3453,7 @@ function renderWorkersFromSheet() {
     const skills = SKILL_COLS.map((s,idx) => r[6+idx]==='Y' ? s : null).filter(Boolean);
     workers.push({
       ref: r[0], name: r[1].trim(), dob: r[2], fin: r[3], wp: r[4],
-      expiry: r[5], nationality: currentNat, skills
+      expiry: r[5], csoc: csocCol > -1 ? normaliseDate(r[csocCol]) : '', csocStatus: csocStatusCol > -1 ? (r[csocStatusCol] || '').trim() : '', nationality: currentNat, skills
     });
   }
 
@@ -3338,11 +3464,168 @@ function renderWorkersFromSheet() {
 
   // Render using existing renderWorkers logic but inject sheet-synced data
   renderWorkers();
+  renderAirTickets();
   renderLevyBanner();
 
   // Update sync time in worker tab
   const el = document.getElementById('worker-sheet-sync');
   if (el) el.textContent = `Live from Google Sheets · synced ${fetchedAt.toLocaleTimeString("en-SG",{hour:"2-digit",minute:"2-digit"})}`;
+}
+
+// ── Air tickets & home leave (reads the "Air Tickets" tab of the Worker List sheet) ──
+let airCache = null;
+const airEsc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const airKey = n => (n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const airMoney = n => 'S$' + n.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const airDate = d => d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const airDays = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+const airPlural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// Time between two dates in words, e.g. "1 year 3 months"
+function airSpan(a, b) {
+  let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+  if (b.getDate() < a.getDate()) m--;
+  if (m < 1) return airPlural(airDays(a, b), 'day');
+  const y = Math.floor(m / 12), r = m % 12;
+  return [y ? airPlural(y, 'year') : '', r ? airPlural(r, 'month') : ''].filter(Boolean).join(' ');
+}
+
+// CSV reader that copes with line breaks and quotes inside a cell (remarks)
+function airCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+function parseAirTickets(text) {
+  const rows = airCSV(text);
+  const head = (rows[0] || []).map(h => h.trim().toLowerCase());
+  const col = t => head.findIndex(h => h.startsWith(t));
+  const c = { name: col('worker name'), left: col('left singapore'), back: col('back in singapore'), out: col('ticket out'),
+              ret: col('ticket back'), claim: col('claim from worker'), got: col('claimed so far'), rem: col('remarks') };
+  // Google returns the first tab when a tab is missing, so check the headings
+  if (['name','left','back','out','ret','claim','got'].some(k => c[k] < 0)) throw new Error('the "Air Tickets" tab or one of its headings is missing');
+  const day = v => { const n = normaliseDate(v); return n ? parseDate(n) : null; };
+  return rows.slice(1).filter(r => (r[c.name] || '').trim() && !/^nationality:/i.test(r[c.name].trim())).map(r => {
+    const out = parseMoney(r[c.out]), ret = parseMoney(r[c.ret]), claim = parseMoney(r[c.claim]), got = parseMoney(r[c.got]);
+    return { name: r[c.name].trim().replace(/\s+/g, ' '), left: day(r[c.left]), back: day(r[c.back]), out, ret, total: out + ret,
+             claim, got, owed: claim - got, company: out + ret - claim, rem: c.rem > -1 ? (r[c.rem] || '').trim() : '' };
+  });
+}
+
+async function loadAirTickets(forceRefresh) {
+  if (airCache && !forceRefresh) { renderAirTickets(); return; }
+  const sync = document.getElementById('air-sync');
+  sync.textContent = 'Loading…';
+  try {
+    const res = await fetch(SHEET_CSV_BASE(WORKER_SHEET_ID).replace('&sheet=', '&headers=1&sheet=') + encodeURIComponent('Air Tickets'));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    airCache = { trips: parseAirTickets(await res.text()), fetchedAt: new Date() };
+    renderAirTickets();
+    sync.textContent = `Live from Google Sheets · synced ${airCache.fetchedAt.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (e) {
+    sync.textContent = '⚠ Could not load: ' + e.message;
+  }
+}
+
+// booked = not left yet, away = home now, back = returned to Singapore
+function airStatus(t, today) {
+  if (!t.left) return 'nodate';
+  if (t.left > today) return 'booked';
+  return !t.back || t.back > today ? 'away' : 'back';
+}
+
+function renderAirTickets() {
+  if (!airCache) return;
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const all = airCache.trips;
+
+  // Year filter
+  const sel = document.getElementById('air-year'), picked = sel.value;
+  const years = [...new Set(all.filter(t => t.left).map(t => t.left.getFullYear()))].sort((a, b) => b - a);
+  sel.innerHTML = '<option value="">All years</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+  sel.value = years.includes(+picked) ? picked : '';
+  const trips = all.filter(t => !sel.value || (t.left && t.left.getFullYear() === +sel.value))
+    .sort((a, b) => (b.left || 0) - (a.left || 0));
+  const sum = k => trips.reduce((n, t) => n + t[k], 0);
+  const label = sel.value || 'All years';
+
+  document.getElementById('air-kpis').innerHTML = [
+    ['Spent on tickets', sum('total'), `${label} · ${airPlural(trips.length, 'trip')}`, 'highlight'],
+    ['To claim from workers', sum('claim'), `${airMoney(sum('got'))} claimed so far`, ''],
+    ['Still to claim', sum('owed'), airPlural(trips.filter(t => t.owed > 0.004).length, 'trip') + ' not fully claimed', ''],
+    ['Company pays', sum('company'), 'Tickets less amount to claim', '']
+  ].map(k => `<div class="oh-kpi ${k[3]}"><div class="kpi-label">${k[0]}</div><div class="kpi-val">${airMoney(k[1])}</div><div class="kpi-sub">${k[2]}</div></div>`).join('');
+
+  // Things to fix in the sheet
+  const known = new Set(WORKERS.map(w => airKey(w.name)));
+  const warn = [];
+  const noDate = all.filter(t => !t.left);
+  if (noDate.length) warn.push(`No "Left Singapore" date: ${noDate.map(t => t.name).join(', ')}`);
+  const odd = all.filter(t => t.left && t.back && t.back < t.left);
+  if (odd.length) warn.push(`Return date is before the leaving date: ${odd.map(t => t.name).join(', ')}`);
+  const over = all.filter(t => t.claim > t.total + 0.004);
+  if (over.length) warn.push(`Claim is more than the ticket price: ${over.map(t => t.name).join(', ')}`);
+  const unknown = [...new Set(all.filter(t => !known.has(airKey(t.name))).map(t => t.name))];
+  if (unknown.length) warn.push(`Not in the Worker List (left the company, or name typed differently): ${unknown.join(', ')}`);
+  document.getElementById('air-warn').innerHTML = warn.length ? `<div class="notice" style="margin-bottom:12px"><strong>Check in the sheet:</strong><br>${warn.map(airEsc).join('<br>')}</div>` : '';
+
+  const pill = { booked: '<span class="days-pill upcoming">Booked</span>', away: '<span class="days-pill warning">Home now</span>',
+                 back: '<span class="qs-awarded">Back in SG</span>', nodate: '<span class="days-pill critical">No date</span>' };
+  const num = 'style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"';
+  const nw = 'style="white-space:nowrap"';
+  const dur = t => t.left && t.back && t.back >= t.left ? airPlural(airDays(t.left, t.back), 'day') : '';
+
+  document.getElementById('air-trips').innerHTML = !trips.length
+    ? '<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">No tickets entered yet. Use "Add or edit tickets" to start.</div>'
+    : `<div class="card"><div style="overflow-x:auto"><table><thead><tr>
+        <th>Worker</th><th>Status</th><th>Left SG</th><th>Back in SG</th><th>Away</th><th ${num}>Ticket out</th><th ${num}>Ticket back</th><th ${num}>Total</th><th ${num}>To claim</th><th ${num}>Claimed</th><th ${num}>Still to claim</th><th ${num}>Company pays</th></tr></thead><tbody>
+        ${trips.map(t => `<tr>
+          <td><strong>${airEsc(t.name)}</strong>${t.rem ? `<div style="font-size:12.5px;color:var(--text3)">${airEsc(t.rem)}</div>` : ''}</td>
+          <td>${pill[airStatus(t, today)]}</td><td ${nw}>${airDate(t.left)}</td><td ${nw}>${t.back ? airDate(t.back) : 'Not booked'}</td><td ${nw}>${dur(t) || '—'}</td>
+          <td ${num}>${airMoney(t.out)}</td><td ${num}>${airMoney(t.ret)}</td><td ${num}><strong>${airMoney(t.total)}</strong></td>
+          <td ${num}>${airMoney(t.claim)}</td><td ${num}>${airMoney(t.got)}</td>
+          <td ${num}><span style="${t.owed > 0.004 ? 'color:#B3221A;font-weight:700' : ''}">${airMoney(t.owed)}</span></td><td ${num}>${airMoney(t.company)}</td></tr>`).join('')}
+        </tbody></table></div></div>`;
+
+  // Home leave: always uses every year, so "last home" is right whatever year is picked
+  const people = new Map();
+  WORKERS.filter(w => w.nationality !== 'Singaporean').forEach(w => people.set(airKey(w.name), { name: w.name, nat: w.nationality, trips: [] }));
+  all.forEach(t => {
+    const k = airKey(t.name);
+    if (!people.has(k)) people.set(k, { name: t.name, nat: (WORKERS.find(w => airKey(w.name) === k) || {}).nationality || '', trips: [] });
+    people.get(k).trips.push(t);
+  });
+  const list = [...people.values()].map(p => {
+    const tr = p.trips.filter(t => t.left).sort((a, b) => b.left - a.left);
+    const away = tr.find(t => airStatus(t, today) === 'away');
+    const next = tr.filter(t => airStatus(t, today) === 'booked').pop();
+    const last = tr.find(t => airStatus(t, today) === 'back' && t.back >= t.left);
+    return { ...p, away, next, last, count: tr.filter(t => t.left <= today).length, since: last ? airDays(last.back, today) : -1 };
+  }).sort((a, b) => (b.away ? 1 : 0) - (a.away ? 1 : 0) || b.since - a.since || a.name.localeCompare(b.name));
+  const shown = list.filter(p => p.trips.length), none = list.filter(p => !p.trips.length);
+
+  document.getElementById('air-leave').innerHTML = (shown.length ? `<div class="card"><div style="overflow-x:auto"><table><thead><tr>
+      <th>Worker</th><th>Nationality</th><th>Now</th><th>Time since last home</th><th>Last trip home</th><th>How long he was away</th><th>Trips</th></tr></thead><tbody>
+      ${shown.map(p => {
+        const ref = p.away || p.last;
+        const nowTxt = p.away
+          ? `${pill.away}<div style="font-size:12.5px;color:var(--text3);margin-top:3px">${airPlural(airDays(p.away.left, today), 'day')} so far · ${p.away.back ? 'due back ' + airDate(p.away.back) : 'no return booked'}</div>`
+          : `${p.last ? pill.back : '<span style="color:var(--text3)">In SG</span>'}${p.next ? `<div style="font-size:12.5px;color:var(--text3);margin-top:3px">Next trip ${airDate(p.next.left)}</div>` : ''}`;
+        return `<tr><td><strong>${airEsc(p.name)}</strong></td><td>${p.nat ? `<span class="tag tag-grey">${airEsc(p.nat)}</span>` : '—'}</td><td>${nowTxt}</td>
+          <td>${p.away ? 'Home now' : p.last ? `<strong>${airSpan(p.last.back, today)}</strong><div style="font-size:12.5px;color:var(--text3)">${airPlural(p.since, 'day')}</div>` : '—'}</td>
+          <td ${nw}>${ref ? `${airDate(ref.left)} – ${ref.back ? airDate(ref.back) : 'not booked'}` : '—'}</td>
+          <td ${nw}>${ref ? dur(ref) || '—' : '—'}</td><td>${p.count}</td></tr>`;
+      }).join('')}</tbody></table></div></div>` : '') +
+    (none.length ? `<div class="notice" style="margin-top:12px"><strong>No trip recorded (${none.length}):</strong> ${none.map(p => airEsc(p.name)).join(', ')}</div>` : '');
 }
 
 // ── Overhead Sheet Live Load ──
