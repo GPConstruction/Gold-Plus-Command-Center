@@ -3215,7 +3215,7 @@ let overheadSheetCache = null;
 async function loadWorkerSheet(forceRefresh) {
   if (workerSheetCache && !forceRefresh) { renderWorkersFromSheet(); return; }
   try {
-    const res = await fetch(SHEET_CSV_BASE(WORKER_SHEET_ID) + encodeURIComponent('Jun 2026'));
+    const res = await fetch(SHEET_CSV_BASE(WORKER_SHEET_ID) + encodeURIComponent('Current'));
     const csv = await res.text();
     workerSheetCache = { rows: parseCSV(csv), fetchedAt: new Date() };
     renderWorkersFromSheet();
