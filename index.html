@@ -301,6 +301,9 @@
   .modal-backdrop { background: rgba(0,0,0,.5); }
   .skill-pill:not(.has) { background: #fff; border-color: var(--border); }
   .skill-pill.has { font-weight: 600; border-color: #E3CE8C; }
+  .type-tag { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .type-tag.con { background: #E3ECF7; color: #1F4A7A; }
+  .type-tag.sup { background: #DDF2E4; color: #17693A; }
   .ask-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
   .ask-box label { display: block; font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
   .ask-line { display: flex; gap: 8px; }
@@ -350,7 +353,7 @@
   <button onclick="switchTab('workers')">Worker List</button>
   <button onclick="switchTab('airtickets')">✈ Air Tickets</button>
   <button onclick="switchTab('overheads')">Overheads</button>
-  <button onclick="switchTab('subcons')">Subcontractors</button>
+  <button onclick="switchTab('subcons')">Contractors &amp; Suppliers</button>
   <button onclick="switchTab('costs')">Material Costs</button>
   <button onclick="switchTab('fleet')">🚛 Fleet <span class="badge" id="fleet-badge"></span></button>
 </nav>
@@ -667,11 +670,12 @@
 </div>
 <!-- ═══ SUBCONTRACTORS ═══ -->
 <div class="panel" id="panel-subcons">
-  <div class="section-header"><h2>Subcontractor Directory</h2><p>Subcontractors by trade, contact and reliability. Live from the "Subcontractors" tab of the Project List sheet.</p></div>
+  <div class="section-header"><h2>Contractors &amp; Suppliers</h2><p>Who does what, how to reach them and how reliable they are. Live from the "Contractors &amp; Suppliers" tab of the Project List sheet.</p></div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit#gid=20261224" target="_blank" class="btn btn-gold" style="font-size:13.5px">Add or edit subcontractors ↗</a>
+    <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit#gid=20261224" target="_blank" class="btn btn-gold" style="font-size:13.5px">Add or edit ↗</a>
     <button class="btn" onclick="loadSubconSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
-    <input class="search-box" id="subcon-search" type="text" placeholder="Search name, trade, contact, notes…" aria-label="Search subcontractors" oninput="renderSubcons()">
+    <input class="search-box" id="subcon-search" type="text" placeholder="Search name, trade, contact, notes…" aria-label="Search contractors and suppliers" oninput="renderSubcons()">
+    <select class="filter-select" id="subcon-filter-type" aria-label="Type" onchange="renderSubcons()"><option value="">Contractors and suppliers</option><option value="contractor">Contractors only</option><option value="supplier">Suppliers only</option></select>
     <select class="filter-select" id="subcon-filter-trade" aria-label="Trade" onchange="renderSubcons()"><option value="">All trades</option></select>
     <span class="worker-count" id="subcon-count" style="margin-left:0"></span>
     <span id="subcon-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
@@ -4837,19 +4841,21 @@ async function loadSubconSheet(forceRefresh) {
   if (subconCache && !forceRefresh) { renderSubcons(); return; }
   const sync = document.getElementById('subcon-sync');
   try {
-    const res = await sheetFetch(SHEET_CSV_BASE(SHEET_ID).replace('&sheet=', '&headers=1&sheet=') + 'Subcontractors');
+    const res = await sheetFetch(SHEET_CSV_BASE(SHEET_ID).replace('&sheet=', '&headers=1&gid=') + '20261224'); // by tab id, so renaming the tab is safe
     const rows = airCSV(await res.text()), head = (rows[0] || []).map(h => h.trim().toLowerCase());
     const col = t => head.findIndex(h => h.startsWith(t));
-    const c = { name: col('company'), trade: col('trade'), contact: col('contact'), phone: col('phone'), rating: col('rating'), projects: col('past projects'), notes: col('notes') };
+    const c = { name: col('company'), type: col('type'), trade: col('trade'), contact: col('contact'), phone: col('phone'), rating: col('rating'), projects: col('past projects'), notes: col('notes') };
     // Google returns the first tab when a tab is missing, so check the headings
-    if (c.name < 0 || c.trade < 0 || c.phone < 0) throw new Error('the "Subcontractors" tab or one of its headings is missing');
+    if (c.name < 0 || c.trade < 0 || c.phone < 0) throw new Error('the "Contractors & Suppliers" tab or one of its headings is missing');
     const get = (r, k) => c[k] > -1 ? (r[c[k]] || '').trim() : '';
-    subconCache = { fetchedAt: new Date(), rows: rows.slice(1).filter(r => get(r, 'name')).map(r => ({ name: get(r, 'name'), trade: get(r, 'trade'), contact: get(r, 'contact'), phone: get(r, 'phone'),
+    subconCache = { fetchedAt: new Date(), rows: rows.slice(1).filter(r => get(r, 'name')).map(r => ({ name: get(r, 'name'), type: get(r, 'type'), trade: get(r, 'trade'), contact: get(r, 'contact'), phone: get(r, 'phone'),
       rating: Math.min(4, Math.max(0, parseInt(get(r, 'rating')) || 0)), projects: get(r, 'projects'), notes: get(r, 'notes') })) };
     sync.textContent = `Live from Google Sheets · synced ${subconCache.fetchedAt.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' })}`;
   } catch (e) { sync.textContent = '⚠ Could not load: ' + e.message; }
   renderSubcons();
 }
+
+const typeTag = s => s.type.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="type-tag ${/supplier/i.test(t) ? 'sup' : 'con'}">${airEsc(t)}</span>`).join(' ') || '<span style="color:var(--text3)">Not set</span>';
 
 function renderSubcons() {
   const all = loadSubcons(), sel = document.getElementById('subcon-filter-trade'), picked = sel.value;
@@ -4859,16 +4865,17 @@ function renderSubcons() {
   sel.value = trades.includes(picked) ? picked : '';
   // Every word typed must appear somewhere in the row; a phone number matches with or without spaces
   const typed = document.getElementById('subcon-search').value.trim().toLowerCase(), words = typed.split(/\s+/).filter(Boolean), digits = /^[\d\s+-]+$/.test(typed) ? typed.replace(/\D/g, '') : '';
-  const found = s => { const t = [s.name, s.trade, s.contact, s.phone, s.projects, s.notes].join(' ').toLowerCase(); return words.every(w => t.includes(w)) || (!!digits && s.phone.replace(/\D/g, '').includes(digits)); };
-  const list = all.filter(s => (!sel.value || tradesOf(s).includes(sel.value)) && found(s)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
-  document.getElementById('subcon-count').textContent = all.length ? (list.length === all.length ? airPlural(all.length, 'subcontractor') : `${list.length} of ${all.length}`) : '';
+  const found = s => { const t = [s.name, s.type, s.trade, s.contact, s.phone, s.projects, s.notes].join(' ').toLowerCase(); return words.every(w => t.includes(w)) || (!!digits && s.phone.replace(/\D/g, '').includes(digits)); };
+  const type = document.getElementById('subcon-filter-type').value;
+  const list = all.filter(s => s.type.toLowerCase().includes(type) && (!sel.value || tradesOf(s).includes(sel.value)) && found(s)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
+  document.getElementById('subcon-count').textContent = all.length ? (list.length === all.length ? `${airPlural(all.filter(s => /contractor/i.test(s.type)).length, 'contractor')}, ${airPlural(all.filter(s => /supplier/i.test(s.type)).length, 'supplier')}` : `${list.length} of ${all.length}`) : '';
   const word = ['', 'Poor', 'OK', 'Good', 'Excellent'], colour = ['', '#B3221A', '#944E00', '#7A5C08', '#17693A'];
   const old = localSubcons();
   document.getElementById('subcon-local').innerHTML = old.length ? `<div class="notice" style="margin-bottom:12px"><strong>Saved only on this computer (${old.length}):</strong> ${old.map(s => airEsc([s.name, s.trade, s.contact, s.phone].filter(Boolean).join(', '))).join('; ')}. Please copy them into the sheet so everyone can see them.</div>` : '';
   document.getElementById('subcon-list').innerHTML = !list.length
-    ? `<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">${all.length ? 'No subcontractor matches. Try a shorter word or another trade.' : subconCache ? 'No subcontractors entered yet. Use "Add or edit subcontractors" to start.' : 'Not loaded.'}</div>`
-    : `<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Trade</th><th>Contact</th><th>Phone</th><th>Rating</th><th>Past projects</th><th>Notes</th></tr></thead><tbody>${list.map(s => `<tr>
-        <td><strong>${airEsc(s.name)}</strong></td><td>${tradesOf(s).map(t => `<span class="tag tag-grey">${airEsc(t)}</span>`).join(' ') || '—'}</td><td>${airEsc(s.contact) || '—'}</td>
+    ? `<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">${all.length ? 'Nothing matches. Try a shorter word, or another type or trade.' : subconCache ? 'Nothing entered yet. Use "Add or edit" to start.' : 'Not loaded.'}</div>`
+    : `<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Type</th><th>Trade</th><th>Contact</th><th>Phone</th><th>Rating</th><th>Past projects</th><th>Notes</th></tr></thead><tbody>${list.map(s => `<tr>
+        <td><strong>${airEsc(s.name)}</strong></td><td>${typeTag(s)}</td><td>${tradesOf(s).map(t => `<span class="tag tag-grey">${airEsc(t)}</span>`).join(' ') || '—'}</td><td>${airEsc(s.contact) || '—'}</td>
         <td style="white-space:nowrap">${s.phone ? `<a href="tel:${airEsc(s.phone.replace(/[^\d+]/g, ''))}">${airEsc(s.phone)}</a>` : '—'}</td>
         <td style="white-space:nowrap;color:${colour[s.rating] || 'var(--text3)'}">${s.rating ? '★'.repeat(s.rating) + ' ' + word[s.rating] : '—'}</td>
         <td style="font-size:13.5px">${airEsc(s.projects) || '—'}</td><td style="font-size:13.5px">${airEsc(s.notes) || '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -5681,12 +5688,21 @@ function askRunning(q) {
     head: ['Item', 'Type', 'A month', 'Expiry'], rows: list.map(i => [`<strong>${airEsc(i.name)}</strong>`, airEsc(i.kind), askMoney(i.amt), airEsc(i.end) || '—']) };
 }
 
+// Looks in the Contractors & Suppliers list. "only" limits it to one type
+function askDirectory(q, only) {
+  const w = askTokens(q).filter(t => !/^(sub|sub ?con\w*|contractors?|con|does|do|directory)$/.test(t) && !ASK_PRICE_WORDS.test(t));
+  const all = loadSubcons().filter(x => !only || new RegExp(only, 'i').test(x.type));
+  const hit = w.length ? all.filter(x => { const own = askPlain([x.name, x.trade, x.notes, x.projects].join(' ').replace(/,/g, ' ')); return w.every(t => own.includes(' ' + askStem(t))); }) : all;
+  return { w, hit };
+}
+const askDirAnswer = (w, hit, what) => ({ tab: 'subcons', title: hit.length ? (hit.length > 3 ? askS(hit.length, 'company', 'companies') : hit.map(x => x.name).join(', ')) : 'None in the list', understood: what + (w.length ? ' · ' + w.join(' ') : ''),
+  note: hit.length ? '' : 'Nothing matches in the Contractors & Suppliers tab.', head: ['Name', 'Type', 'Trade', 'Contact', 'Phone'],
+  rows: hit.map(x => [`<strong>${airEsc(x.name)}</strong>`, typeTag(x), airEsc(x.trade) || '—', airEsc(x.contact) || '—', airEsc(x.phone) || '—']) });
+
 function askSubcons(q) {
-  if (!/\bsub ?con\w*\b|\b(lorry|crane) (crane|lorry|truck)s?\b/.test(q)) return null;
-  const all = loadSubcons(), w = askTokens(q).filter(t => !/^sub ?con/.test(t));
-  const hit = w.length ? all.filter(x => w.every(t => askPlain([x.name, x.trade, x.notes, x.projects].join(' ')).includes(' ' + askStem(t)))) : all;
-  return { tab: 'subcons', title: askS(hit.length, 'subcontractor'), understood: 'subcontractors' + (w.length ? ' · ' + w.join(' ') : ''), note: all.length ? '' : 'Nothing has been entered in the Subcontractors tab yet.',
-    head: ['Name', 'Trade', 'Contact', 'Phone'], rows: hit.map(x => [`<strong>${airEsc(x.name)}</strong>`, airEsc(x.trade) || '—', airEsc(x.contact) || '—', airEsc(x.phone) || '—']) };
+  if (!/\bsub ?con\w*\b|\bcontractors?\b|\b(lorry|crane) (crane|lorry|truck)s?\b/.test(q)) return null;
+  const both = /\bsuppliers?\b/.test(q), { w, hit } = askDirectory(q, both ? '' : 'contractor');
+  return askDirAnswer(w, hit, both ? 'contractors and suppliers' : 'contractors');
 }
 
 // "What is expiring soon?" with nothing named: every date in the app, soonest first
@@ -5714,7 +5730,7 @@ function askEverywhere(q) {
   [...RENEWALS.licences, ...RENEWALS.companyInsurance].forEach(i => all.push(['Renewal', i.name, i.renew ? 'Expires ' + i.renew : 'No date yet']));
   OH_DATA.properties.forEach(p => all.push(['Property', p.name, p.expiry || '']));
   OH_DATA.software.forEach(x => all.push(['Monthly cost', x.item, askMoney(x.cost)]));
-  loadSubcons().forEach(x => all.push(['Subcontractor', x.name, [x.trade, x.phone, x.notes].filter(Boolean).join(', ')]));
+  loadSubcons().forEach(x => all.push([x.type || 'Company', x.name, [x.trade, x.phone, x.notes].filter(Boolean).join(', ')]));
   (deployRows || []).forEach(r => all.push(['Deployment', `${r[3]} at ${r[2]}`, [r[1], r[4], r[7]].filter(Boolean).join(', ')]));
   if (airCache) airCache.trips.forEach(t => all.push(['Air ticket', t.name, airDate(t.left)]));
   askOffers().forEach(o => all.push(['Price', o.name, [o.supplier, o.price ? askMoney(o.price) : ''].filter(Boolean).join(', ')]));
@@ -5728,7 +5744,18 @@ function askEverywhere(q) {
     head: ['Where', 'Name', 'Details'], rows: list.slice(0, 60).map(a => [a[0], `<strong>${airEsc(a[1])}</strong>`, airEsc(a[2]) || '—']) };
 }
 
+// Questions about suppliers use the price list first, then add anyone matching in the Contractors & Suppliers tab
 function askAnswer(text) {
+  const a = askFind(text), q = askPlain(text);
+  if (!/\b(suppliers?|suppl(?:y|ies|ied)|sells?|vendors?|buy)\b/.test(q) || (a && a.tab === 'subcons')) return a;
+  const { w, hit } = askDirectory(q, 'supplier');
+  if (!hit.length) return a;
+  if (!a || a.none || a.partial || a.tab !== 'costs') return askDirAnswer(w, hit, 'suppliers');
+  a.note = `${a.note ? a.note + ' ' : ''}Also in Contractors & Suppliers: ${hit.slice(0, 8).map(x => `<strong>${airEsc(x.name)}</strong>`).join(', ')}${hit.length > 8 ? ' and others' : ''}.`;
+  return a;
+}
+
+function askFind(text) {
   const q = askPlain(text), when = askWhen(q), expiredOnly = /\b(expired|lapsed|overdue)\b/.test(q);
   const neg = ASK_NO.test(q), price = ASK_PRICE.test(q);
   const wantsExpiry = /\b(expir\w*|renew\w*|due|running out|run out)\b/.test(q);
