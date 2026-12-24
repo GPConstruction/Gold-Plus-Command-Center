@@ -301,6 +301,18 @@
   .modal-backdrop { background: rgba(0,0,0,.5); }
   .skill-pill:not(.has) { background: #fff; border-color: var(--border); }
   .skill-pill.has { font-weight: 600; border-color: #E3CE8C; }
+  .ask-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
+  .ask-box label { display: block; font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+  .ask-line { display: flex; gap: 8px; }
+  .ask-line input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--border2); border-radius: var(--radius); background: #fff; color: var(--text); }
+  .ask-line input:focus { outline: 2px solid var(--gold-solid); outline-offset: 1px; }
+  .btn.ask-go { background: var(--gold-solid); border-color: var(--gold-solid); color: #141414; font-weight: 600; }
+  .ask-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ask-chip { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); border-radius: 14px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+  .ask-chip:hover { border-color: var(--gold-solid); color: var(--text); }
+  .ask-title { font-size: 18px; font-weight: 600; margin-top: 16px; }
+  .ask-meta { font-size: 13.5px; color: var(--text2); margin: 4px 0 8px; line-height: 1.5; }
+  .ask-table { overflow: auto; max-height: 460px; margin: 8px 0; border: 1px solid var(--border); border-radius: var(--radius); }
   .skill-pill.soon { background: #FFF1DC; border-color: #E9B978; color: #944E00; }
   .skill-pill.expired { background: #FBE2DF; border-color: #E9B1AC; color: #B3221A; }
   button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-solid); outline-offset: 2px; }
@@ -746,6 +758,16 @@
 </div>
 
 <div class="panel active" id="panel-works">
+  <form class="ask-box" onsubmit="askRun();return false">
+    <label for="ask-input">Ask about workers, projects, lorries or quotations</label>
+    <div class="ask-line">
+      <input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="Who has BCSS?">
+      <button type="submit" class="btn ask-go">Search</button>
+      <button type="button" class="btn" id="ask-clear" style="display:none" onclick="askRun('')">Clear</button>
+    </div>
+    <div class="ask-chips" id="ask-chips"></div>
+    <div id="ask-answer" aria-live="polite"></div>
+  </form>
   <div class="section-header">
     <h2>Works Overview</h2>
     <p>Live data from your Google Sheets Project List. Refreshes every time you open this tab.</p>
@@ -1359,7 +1381,7 @@ const LIVE_LOADERS = {
 function liveBusy() {
   // Do not redraw while someone is typing or has a form open
   const el = document.activeElement;
-  if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+  if (el && el.id !== 'ask-input' && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
   return [...document.querySelectorAll('[id*="modal"]')].some(m => getComputedStyle(m).position === 'fixed' && getComputedStyle(m).display !== 'none');
 }
 async function liveRefresh(tab) {
@@ -3572,6 +3594,7 @@ function renderWorkersFromSheet() {
   const csocCol = rows[headerRow].findIndex(h => /csoc\s*expiry/i.test(h || ''));
   const bcssStatusCol = rows[headerRow].findIndex(h => /bcss\s*status/i.test(h || ''));
   const bcssCol = rows[headerRow].findIndex(h => /bcss\s*expiry/i.test(h || ''));
+  const levyCol = rows[headerRow].findIndex(h => /^monthly levy/i.test((h || '').trim()));
   const csocStatusCol = rows[headerRow].findIndex(h => /csoc\s*status/i.test(h || ''));
 
   // Skill columns are found by heading too, so adding or moving a column in the sheet is safe
@@ -3597,7 +3620,7 @@ function renderWorkersFromSheet() {
     workers.push({
       ref: r[0], name: r[1].trim(), dob: r[2], fin: r[3], wp: r[4],
       expiry: r[5], csoc: csocCol > -1 ? normaliseDate(r[csocCol]) : '', csocStatus: csocStatusCol > -1 ? (r[csocStatusCol] || '').trim() : '',
-      bcssStatus: bcssStatusCol > -1 ? (r[bcssStatusCol] || '').trim() : '', bcss: bcssCol > -1 ? normaliseDate(r[bcssCol]) : '', nationality: currentNat, skills, certs
+      bcssStatus: bcssStatusCol > -1 ? (r[bcssStatusCol] || '').trim() : '', bcss: bcssCol > -1 ? normaliseDate(r[bcssCol]) : '', nationality: currentNat, skills, certs, levy: levyCol > -1 ? (r[levyCol] || '').trim() : ''
     });
   }
 
@@ -5292,6 +5315,320 @@ async function loadFleet() {
     veh.innerHTML = `<div style="padding:20px;color:#B3221A;font-size:14.5px">⚠ Could not load fleet data: ${e.message}</div>`;
   }
 }
+
+// ══════════════════════════════════════════
+// ASK BOX (homepage)
+// Answers typed questions from the sheets this app already reads. It works by spotting words
+// (skills, dates, names, "expiring", "no"), not by AI, so nothing is sent anywhere.
+// Every answer says what it searched for, so a misread question is easy to notice.
+// ══════════════════════════════════════════
+const ASK_NO = /\b(no(?! (?:response|reply|expiry)\b)|not|without|never|lack\w*|missing|need|needs)\b/;
+const ASK_EXAMPLES = ['Who has BCSS?', 'Who has no CSOC?', 'Coretrade expiring in 4 months', 'Bangladeshi electricians', 'Permits expiring in 2027', 'Which lorry COE is due in 2027?', 'Pending quotations', 'How much is still to collect?'];
+const ASK_SKILLS = [
+  ['Coretrade', /\bcore ?trades?\b/], ['Scissor Lift', /\bscissors?\b/], ['Boom Lift', /\bboom\b/], ['Forklift', /\bfork ?lifts?\b/],
+  ['Work at Height', /\b(work(ing)? at height|wah|heights?)\b/], ['Supervisor', /\bsupervis\w*/], ['Driver', /\b(drivers?|driving|can drive(?! (a |the )?(fork|boom|scissor)))\b/],
+  ['Welding / Metal', /\b(weld\w*|metal ?work\w*|metal)\b/], ['Tiling', /\b(tiling|tilers?|tiles?)\b/], ['Brick Walls', /\b(brick\w*)\b/],
+  ['Plastering & Partition Works', /\b(plaster\w*|partitions?|dry ?wall)\b/], ['Electrical', /\belectric\w*/], ['Plumber', /\bplumb\w*/],
+  ['Civil', /\bcivil\b/], ['Exhaust', /\bexhaust\b/], ['Aircon', /\b(air ?con\w*|acmv|aircond\w*)\b/], ['Carpentry', /\bcarpent\w*/], ['Limited', /\blimited\b/]
+];
+const ASK_NATS = [['Bangladeshi', /\bbangla\w*/], ['Indian', /\bindians?\b/], ['Vietnamese', /\bvietnam\w*/], ['Myanmar', /\b(myanmar|burmese)\b/],
+  ['Malaysian', /\bmalaysian?s?\b/], ['Chinese', /\b(chinese|prc|china)\b/], ['Singaporean', /\b(singaporeans?|locals?)\b/]];
+const ASK_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const ASK_STOP = new Set(('who whos what whats when whens where which how many much is are was were do does did has have had having got get the a an of in on at to for from by with and or any all our my me we us i '
+  + 'show list tell find give please can could this that these those there their them they his her he she it its not no without still yet about now current status info details '
+  + 'worker workers people person staff man men guys crew project projects job jobs client quotation quotations quote quotes lorry lorries vehicle vehicles price prices cost costs value '
+  + 'expire expires expired expiring expiry renew renewal due valid until date dates month months day days week weeks year years next within before after left number total count bcss csoc '
+  + 'permit permits work pass passes levy certificate certificates cert certs skill skills trade trades need needs missing pending confirmed rejected completed md mohammad').split(' '));
+const askPlain = s => ' ' + String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/n't\b/g, ' not').replace(/'s\b/g, '').replace(/[^a-z0-9$#&\/. ]+/g, ' ').replace(/[.?!]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const askDate = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const askDay = s => parseDate(normaliseDate(s));
+const askMoney = n => '$' + n.toLocaleString('en-SG', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const askS = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+
+// Reads the time in a question: "in 3 months", "in 2027", "in March 2027", "next month", "before 1 Jun 2027"
+function askWhen(q) {
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate()), Y = today.getFullYear(), M = today.getMonth();
+  const range = (from, to, say) => ({ from, to, say });
+  const words = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, twelve: 12 };
+  let m = q.match(/\b(\d+|a|one|two|three|four|five|six|twelve)\s+(day|week|month|year)s?\b/);
+  if (m) {
+    const k = +m[1] || words[m[1]], to = new Date(today);
+    if (m[2] === 'day') to.setDate(to.getDate() + k); else if (m[2] === 'week') to.setDate(to.getDate() + 7 * k);
+    else if (m[2] === 'month') to.setMonth(to.getMonth() + k); else to.setFullYear(to.getFullYear() + k);
+    return range(today, to, `within ${askS(k, m[2])}`);
+  }
+  if (/\bthis month\b/.test(q)) return range(today, new Date(Y, M + 1, 0), 'this month');
+  if (/\bnext month\b/.test(q)) return range(new Date(Y, M + 1, 1), new Date(Y, M + 2, 0), 'next month');
+  if (/\bthis year\b/.test(q)) return range(today, new Date(Y, 11, 31), 'this year');
+  if (/\bnext year\b/.test(q)) return range(new Date(Y + 1, 0, 1), new Date(Y + 1, 11, 31), 'in ' + (Y + 1));
+  const MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?';
+  // A month needs a day, a year or a word like "in" beside it, because Mar is also part of a worker's name
+  const mon = q.match(new RegExp(`\\b(\\d{1,2}) ${MON}(?: (20\\d\\d))?\\b`)) || q.match(new RegExp(`\\b()${MON} (20\\d\\d)\\b`)) || q.match(new RegExp(`\\b(?:in|by|before|after|until|end) ()${MON}\\b`)), yr = q.match(/\b(20[2-4]\d)\b/);
+  const before = /\b(before|by|until)\b/.test(q), after = /\bafter\b/.test(q), far = new Date(9000, 0, 1);
+  let from, to, say;
+  if (mon) {
+    const mo = ASK_MONTHS.indexOf(mon[2]), y = +mon[3] || (yr ? +yr[1] : mo < M ? Y + 1 : Y);
+    from = new Date(y, mo, +mon[1] || 1); to = mon[1] ? new Date(from) : new Date(y, mo + 1, 0);
+    say = mon[1] ? askDate(from) : from.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  } else if (yr) { from = new Date(+yr[1], 0, 1); to = new Date(+yr[1], 11, 31); say = yr[1]; }
+  else return null;
+  if (before) return range(today, new Date(from.getFullYear(), from.getMonth(), from.getDate() - (/\bbefore\b/.test(q) ? 1 : 0)), 'before ' + say);
+  if (after) return range(new Date(to.getFullYear(), to.getMonth(), to.getDate() + 1), far, 'after ' + say);
+  return range(from, to, 'in ' + say);
+}
+
+const askPill = s => !s ? '—' : noExpiry(s) ? 'No expiry' : `${s} ${isExpired(s) || daysUntil(s) <= 120 ? daysPillHTML(s) : ''}`;
+const askTag = t => `<span class="tag tag-grey">${airEsc(t)}</span>`;
+function askCertCell(w, s) {
+  const c = (w.certs || {})[s] || {};
+  if (!w.skills.includes(s)) return c.due ? 'Due ' + airEsc(c.due) : '<span style="color:var(--text3)">No</span>';
+  return c.date ? askPill(c.date) : 'Yes';
+}
+
+// Finds names in the question. Whole words only; a shared name returns everyone who has it.
+function askNamed(q, list, nameOf) {
+  const words = q.trim().split(' ').filter(t => t.length > 1 && !ASK_STOP.has(t));
+  if (!words.length) return [];
+  let best = 0;
+  const hits = list.map(x => {
+    const own = askPlain(nameOf(x)).trim().split(' ');
+    const score = words.filter(t => own.includes(t) || (t.length > 3 && own.some(o => o.startsWith(t)))).length;
+    best = Math.max(best, score);
+    return { x, score };
+  });
+  return best ? hits.filter(h => h.score === best).map(h => h.x) : [];
+}
+
+function askWorkers(q, neg, when, wantsExpiry) {
+  const has = re => re.test(q);
+  const nats = ASK_NATS.filter(n => has(n[1])).map(n => n[0]);
+  const skills = ASK_SKILLS.filter(s => has(s[1])).map(s => s[0]);
+  const bcss = has(/\bbcss\b/), csoc = has(/\bcsoc\b/), levy = has(/\blev(y|ies)\b/);
+  const permit = has(/\b(work permits?|permits?|wp|s ?pass|work pass(es)?)\b/);
+  const any = has(/ or /), expiredOnly = has(/\bexpired\b|\blapsed\b|\boverdue\b/);
+  const trades = skills.concat(nats).length + bcss + csoc + permit + levy;
+  const nameQ = [[0, /\b(\d{1,2} )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (20\d\d)\b/], ...ASK_SKILLS, ...ASK_NATS].reduce((t, s) => t.replace(new RegExp(s[1].source, 'g'), ' '), q);
+  const named = askNamed(nameQ, WORKERS, w => w.name);
+  if (!trades && !named.length && !has(/\b(workers?|staff|people|men|headcount|crew|employees|manpower)\b/)) return null;
+
+  let list = named.length ? named : WORKERS.slice();
+  const said = [];
+  if (nats.length) { list = list.filter(w => nats.includes(w.nationality)); said.push(nats.join(' or ')); }
+
+  // One worker asked about: show the record and leave the reading to the person
+  if (named.length && !expiredOnly && !when) {
+    return { tab: 'workers', title: named.length === 1 ? named[0].name : `${named.length} workers match that name`, understood: 'worker named in the question',
+      head: ['Name', 'Nationality', 'Permit expiry', 'BCSS', 'CSOC', 'Levy', 'Skills and certificates'],
+      rows: named.map(w => [`<strong>${airEsc(w.name)}</strong>`, askTag(w.nationality), askPill(normaliseDate(w.expiry)), bcssLabel(w), w.csoc ? askPill(w.csoc) : csocNoDateLabel(w),
+        airEsc(w.levy) || '—', SKILLS.filter(s => w.skills.includes(s) || ((w.certs || {})[s] || {}).due).map(s => skillPillHTML(w, s)).join(' ') || '—']) };
+  }
+
+  // "Supervisors without BCSS": only what comes after the "no" is turned around
+  const no = q.search(ASK_NO), after = no < 0 ? '' : q.slice(no).split(/\b(?:but|who (?:is|are|has|have|can)|and (?:has|have|with))\b/)[0];
+  const found = [...ASK_SKILLS, ['BCSS', /\bbcss\b/], ['CSOC', /\bcsoc\b/]].filter(s => has(s[1]));
+  const turned = found.filter(s => s[1].test(after)).map(s => s[0]);
+  const isNo = name => neg && (!turned.length || turned.includes(name));
+
+  const cols = [], dated = [];           // extra columns, and the dates that "expiring" applies to
+  const tests = [];
+  const DATED = ['Coretrade', 'Scissor Lift', 'Boom Lift', 'Forklift', 'Work at Height'];
+  const timed = wantsExpiry || expiredOnly || !!when;
+  skills.forEach(s => {
+    cols.push([s, w => askCertCell(w, s)]);
+    if (timed && DATED.includes(s)) dated.push([s, w => ((w.certs || {})[s] || {}).date]);
+    else tests.push([s, w => w.skills.includes(s) && !certExpired(w, s)]);
+  });
+  if (bcss) { cols.push(['BCSS', bcssLabel]); if (timed) dated.push(['BCSS', w => w.bcss]); else tests.push(['BCSS', bcssHeld]); }
+  if (csoc) {
+    cols.push(['CSOC', w => w.csoc ? askPill(w.csoc) : csocNoDateLabel(w)]);
+    if (timed) dated.push(['CSOC', w => w.csoc]); else tests.push(['CSOC', w => !!w.csoc && !isExpired(w.csoc)]);
+  }
+  if (permit || (timed && !dated.length)) { cols.push(['Permit expiry', w => askPill(normaliseDate(w.expiry))]); if (timed) dated.push(['Work permit', w => normaliseDate(w.expiry)]); }
+
+  let note = '';
+  if (tests.length) {
+    const yes = tests.filter(t => !isNo(t[0])), names = tests.filter(t => !neg || isNo(t[0])).map(t => t[0]);
+    if (neg) {
+      if (yes.length) { list = list.filter(w => yes.every(t => t[1](w))); said.push('has ' + yes.map(t => t[0]).join(' and ')); }
+      // "No CSOC / BCSS" is about work pass holders; anyone with BCSS does not need CSOC
+      list = list.filter(w => tests.filter(t => isNo(t[0])).every(t => !t[1](w)));
+      if (bcss || csoc || skills.some(s => DATED.includes(s))) { list = list.filter(w => nats.includes('Singaporean') || w.nationality !== 'Singaporean'); note = 'Singaporeans are left out.'; }
+      if (csoc && isNo('CSOC') && !(bcss && isNo('BCSS'))) { list = list.filter(csocNeeded); note = 'Singaporeans, anyone with BCSS and anyone marked "Not required" are left out, because they do not need CSOC.'; }
+      if (bcss && isNo('BCSS') && !yes.some(t => t[0] === 'Supervisor')) note += ' BCSS is compulsory only for supervisors.';
+      note += ' A blank cell in the Worker List counts as "no".';
+      said.push('no ' + names.join(' and no '));
+    } else {
+      list = list.filter(w => any ? tests.some(t => t[1](w)) : tests.every(t => t[1](w)));
+      said.push('has ' + names.join(any ? ' or ' : ' and '));
+      const lapsed = WORKERS.filter(w => skills.some(s => certExpired(w, s)) || (bcss && w.bcss && isExpired(w.bcss)) || (csoc && w.csoc && isExpired(w.csoc)));
+      if (lapsed.length) note = `Not counted because it has expired: ${lapsed.map(w => airEsc(w.name)).join(', ')}.`;
+      if (csoc) note += ' Workers who have BCSS do not need CSOC, so they may not be listed.';
+    }
+  }
+  if (dated.length) {
+    const to = when ? when.to : new Date(Date.now() + 120 * 864e5), from = when ? when.from : null;
+    const hit = s => { const d = askDay(s); if (!d || noExpiry(s)) return false; if (expiredOnly) return isExpired(s); return when ? d >= from && d <= to : d <= to; };
+    const first = w => Math.min(...dated.map(d => d[1](w)).filter(hit).map(s => +askDay(s)));
+    list = list.filter(w => dated.some(d => hit(d[1](w)))).sort((a, b) => first(a) - first(b));
+    said.push(`${dated.map(d => d[0]).join(' or ')} ${expiredOnly ? 'already expired' : 'expiring ' + (when ? when.say : 'within 4 months, or already expired')}`);
+    if (!expiredOnly && when && +when.from <= Date.now()) {
+      const gone = WORKERS.filter(w => dated.some(d => d[1](w) && isExpired(d[1](w))));
+      if (gone.length) note += ` Already expired, so not in this list: ${gone.map(w => airEsc(w.name)).join(', ')}.`;
+    }
+  }
+  if (levy) {
+    const amt = (q.match(/\b(300|500|650|700|900)\b/) || [])[1], val = w => parseMoney(w.levy);
+    if (amt) { list = list.filter(w => val(w) === +amt); said.push('levy $' + amt); }
+    else if (neg || has(/\bblank\b/)) { list = list.filter(w => w.nationality !== 'Singaporean' && !val(w)); said.push('no levy entered'); }
+    else { list = list.filter(w => val(w)); said.push('levy entered'); }
+    cols.push(['Levy', w => airEsc(w.levy) || '—']);
+    note += ` Total levy for this list: ${askMoney(list.reduce((n, w) => n + val(w), 0))} a month.`;
+  }
+  return { tab: 'workers', title: askS(list.length, 'worker'), understood: 'workers · ' + (said.join(' · ') || 'everyone on the Worker List'), note: note.trim(),
+    head: ['Name', 'Nationality', ...cols.map(c => c[0])], rows: list.map(w => [`<strong>${airEsc(w.name)}</strong>`, askTag(w.nationality), ...cols.map(c => c[1](w))]) };
+}
+
+function askLorries(q, when, expiredOnly) {
+  if (!/\b(lorry|lorries|vehicles?|trucks?|coe|road ?tax)\b/.test(q)) return null;
+  const roadTax = /\broad ?tax\b/.test(q), ins = /\binsurance\b/.test(q);
+  if (roadTax || ins) {
+    const src = roadTax ? RENEWALS.roadTax : RENEWALS.vehicleInsurance, what = roadTax ? 'Road tax' : 'Vehicle insurance';
+    return askRenewList(src, what, when, expiredOnly);
+  }
+  let list = OH_DATA.vehicles.filter(v => v.lorry && !/fuel card/i.test(v.lorry));
+  const plate = list.filter(v => q.includes(' ' + v.lorry.toLowerCase() + ' '));
+  let said = 'all lorries';
+  if (plate.length) { list = plate; said = 'lorry ' + plate.map(v => v.lorry).join(', '); }
+  else if (when || expiredOnly || /\b(expir\w*|due|renew\w*)\b/.test(q)) {
+    list = list.filter(v => { const d = askDay(v.coe); return d && (expiredOnly ? isExpired(normaliseDate(v.coe)) : when ? d >= when.from && d <= when.to : true); });
+    said = 'COE ' + (expiredOnly ? 'already expired' : when ? 'expiring ' + when.say : 'expiry, soonest first');
+  }
+  list.sort((a, b) => (askDay(a.coe) || 9e15) - (askDay(b.coe) || 9e15));
+  const blank = OH_DATA.vehicles.filter(v => v.lorry && !/fuel card/i.test(v.lorry) && !v.coe).map(v => v.lorry);
+  return { tab: 'overheads', title: askS(list.length, 'lorry', 'lorries'), understood: 'lorries · ' + said, note: blank.length ? `No COE date in the sheet: ${blank.map(airEsc).join(', ')}.` : '',
+    head: ['Lorry', 'COE expiry', 'Loan expiry', 'Instalment a month'], rows: list.map(v => [`<strong>${airEsc(v.lorry)}</strong>`, askPill(normaliseDate(v.coe)), v.loan ? loanExpiryPill(v.loan) : '—', v.instalment ? askMoney(v.instalment) : 'None']) };
+}
+
+function askRenewList(src, what, when, expiredOnly) {
+  const list = src.filter(i => { if (!when && !expiredOnly) return true; const d = askDay(i.renew); return d && (expiredOnly ? isExpired(i.renew) : d >= when.from && d <= when.to); })
+    .sort((a, b) => (askDay(a.renew) || 9e15) - (askDay(b.renew) || 9e15));
+  const blank = src.filter(i => !i.renew).length;
+  return { tab: 'important', title: askS(list.length, 'item'), understood: what.toLowerCase() + (expiredOnly ? ' · already expired' : when ? ' · expiring ' + when.say : ''),
+    note: blank ? `${askS(blank, 'item has', 'items have')} no expiry date in the Renewals tab yet.` : '', head: [what, 'Expiry', 'Note'], rows: list.map(i => [`<strong>${airEsc(i.name)}</strong>`, i.renew ? askPill(i.renew) : 'Not filled in', airEsc(i.note) || '—']) };
+}
+
+function askRenewals(q, when, expiredOnly) {
+  if (/\binsurances?\b/.test(q)) return askRenewList(RENEWALS.companyInsurance, 'Company insurance', when, expiredOnly);
+  if (!/\b(licen[cs]es?|biz ?safe|iso|gb2|cw01|bca|progressive wage|pw mark)\b/.test(q)) return null;
+  const one = RENEWALS.licences.filter(i => [[/biz ?safe/, /bizsafe/i], [/\biso\b/, /iso/i], [/\bgb2\b/, /gb2/i], [/\bcw01\b/, /cw01/i], [/progressive wage|pw mark/, /progressive/i]].some(p => p[0].test(q) && p[1].test(i.name)));
+  return askRenewList(one.length ? one : RENEWALS.licences, 'Licence or certificate', when, expiredOnly);
+}
+
+function askProjects(q) {
+  if (!sheetCache) return null;
+  const quote = /\b(quot\w*|tender\w*)\b/.test(q), money = /\b(owe\w*|outstanding|unpaid|collect\w*|remaining|receiv\w*|balance)\b/.test(q);
+  const asks = /\b(projects?|jobs?|sites?|clients?|contracts?)\b/.test(q);
+  const isRow = r => r[0] && r[0] !== 'Project List';
+  if (quote) {
+    const want = [['Pending', /\b(pending|open|waiting|not confirmed)\b/], ['Confirmed', /\b(confirmed|won|accepted|awarded)\b/], ['Rejected', /\b(rejected|lost)\b/], ['No Response', /\bno (response|reply)\b/]].find(s => s[1].test(q));
+    let list = quotations.slice(), said = 'quotations';
+    if (want) { list = list.filter(x => quotStatus(x).label === want[0]); said += ' · ' + want[0].toLowerCase(); }
+    const hit = askNamed(q, list, x => x.desc + ' ' + x.client);
+    if (hit.length) { list = hit; said += ' · matching the name in the question'; }
+    return { tab: 'quotations', title: askS(list.length, 'quotation'), understood: said, note: `Total value: ${askMoney(list.reduce((n, x) => n + x.amount, 0))}.` + (list.some(x => !x.amount) ? ` ${askS(list.filter(x => !x.amount).length, 'has', 'have')} no value in the sheet.` : ''),
+      head: ['Quotation', 'Client', 'Value', 'Status'], rows: list.map(x => [`<strong>${airEsc(x.desc)}</strong>`, airEsc(x.client) || '—', x.amount ? askMoney(x.amount) : '—', quotStatus(x).label]) };
+  }
+  const cur = sheetCache.current.slice(1).filter(isRow).map(r => ({ name: r[0], client: r[1] || '', value: parseMoney(r[2]), left: parseMoney(r[6]), got: parseMoney(r[5]), state: 'Current' }));
+  const done = sheetCache.completed.slice(1).filter(isRow).map(r => ({ name: r[0], client: r[1] || '', value: parseMoney(r[2]), left: billedReceivedFlag(r[6]) === 'no' ? parseMoney(r[7]) : 0, state: 'Completed' }));
+  const wantDone = /\b(completed?|finished|past|old)\b/.test(q), wantCur = /\b(current|ongoing|active|running)\b/.test(q);
+  let list = wantDone && !wantCur ? done : wantCur || (asks && !money && !wantDone) ? cur : cur.concat(done);
+  let said = wantDone && !wantCur ? 'completed projects' : list === cur ? 'current projects' : 'current and completed projects';
+  const hit = askNamed(q, cur.concat(done), x => x.name + ' ' + x.client);
+  if (!asks && !money && !hit.length) return null;
+  if (hit.length) { const inList = list.filter(x => hit.includes(x)); list = inList.length ? inList : hit; said += ' · matching the name in the question'; }
+  if (money) { list = list.filter(x => x.left > 0).sort((a, b) => b.left - a.left); said += ' · money still to come in'; }
+  const sum = k => list.reduce((n, x) => n + x[k], 0);
+  return { tab: 'works', title: money ? `${askMoney(sum('left'))} still to collect` : askS(list.length, 'project'), understood: said, weak: !asks && !money,
+    note: money ? 'From Amount Remaining on current projects, plus completed projects marked "N" under Received. Projects with no value in the sheet are not counted.' : `Total value: ${askMoney(sum('value'))}. Blank values are not counted.`,
+    head: ['Project', 'Client', 'Status', 'Value', 'Still to collect'], rows: list.map(x => [`<strong>${airEsc(x.name)}</strong>`, airEsc(x.client) || '—', x.state, x.value ? askMoney(x.value) : '—', x.left ? askMoney(x.left) : '—']) };
+}
+
+function askOverheads(q) {
+  const t = OH_DATA.summaryTotals;
+  if (!t || !/\b(overheads?|workhead|running costs?|fixed costs?)\b/.test(q)) return null;
+  const n = siteWorkerCount();
+  return { tab: 'overheads', title: `${askMoney(t.grand)} a month`, understood: 'company overheads', note: `${askMoney(+(t.grand / n / 30).toFixed(2))} per site worker per day (${n} site workers, 30 days).`,
+    head: ['Item', 'A month'], rows: [['Wages, levy and CPF', askMoney(t.wage)], ['Properties and loans', askMoney(t.prop)], ['Vehicles', askMoney(t.veh)], ['Software and others', askMoney(t.sw)]] };
+}
+
+function askHome(q) {
+  if (!/\b(home leave|on leave|air ?tickets?|tickets?|overseas|went home|gone home|home now|back home|going home)\b/.test(q)) return null;
+  if (!airCache) return { tab: 'airtickets', title: 'Air Tickets could not be read just now', understood: 'home leave and air tickets', head: [], rows: [] };
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate()), say = { booked: 'Booked', away: 'Home now', back: 'Back in SG', nodate: 'No date' };
+  let list = airCache.trips;
+  const now = /\b(on leave|home now|overseas|on home leave|gone home|back home)\b/.test(q);
+  if (now) list = list.filter(t => airStatus(t, today) === 'away');
+  const hit = askNamed(q.replace(/\b(home|leave|tickets?|air|overseas|went|gone|back|going)\b/g, ' '), list, t => t.name);
+  if (hit.length) list = hit;
+  return { tab: 'airtickets', title: askS(list.length, 'trip'), understood: 'air tickets' + (now ? ' · home now' : ''), note: airCache.trips.length ? '' : 'Nothing has been entered in the Air Tickets tab yet.',
+    head: ['Worker', 'Status', 'Left SG', 'Back in SG', 'Tickets'], rows: list.map(t => [`<strong>${airEsc(t.name)}</strong>`, say[airStatus(t, today)], airDate(t.left), airDate(t.back), askMoney(t.total)]) };
+}
+
+function askMaterials(q) {
+  const asks = /\b(price|prices|cost|costs|how much|supplier|suppliers|material|materials|cheapest)\b/.test(q);
+  const words = q.trim().split(' ').filter(t => t.length > 1 && !ASK_STOP.has(t) && !/^(supplier|suppliers|material|materials|cheapest)$/.test(t));
+  if (!words.length) return null;
+  const all = COSTS_TRADES.flatMap(t => t.items.map(i => ({ ...i, name: [i.name, i.size].filter(Boolean).join(' '), trade: t.label })));
+  const stem = t => t.length > 4 ? t.replace(/s$/, '') : t;
+  const list = all.filter(i => { const own = askPlain([i.name, i.supplier, i.trade].join(' ')); return words.every(t => own.includes(' ' + stem(t))); });
+  if (!list.length) return /\b(price|prices|supplier|suppliers|cheapest|materials?)\b/.test(q) ? { tab: 'costs', title: 'No price found', understood: 'material costs · ' + words.join(' '), head: [], rows: [] } : null;
+  const shown = list.slice(0, 60);
+  return { tab: 'costs', title: askS(list.length, 'price'), weak: !asks, understood: 'material costs · ' + words.join(' '), note: list.length > 60 ? 'Showing the first 60.' : '', head: ['Item', 'Supplier', 'Price'],
+    rows: shown.map(i => [`<strong>${airEsc(i.name)}</strong>`, airEsc(i.supplier) || '—', airEsc(typeof i.price === 'number' ? askMoney(i.price) : i.price || '') + (i.unit ? ' ' + airEsc(i.unit) : '')]) };
+}
+
+function askAnswer(text) {
+  const q = askPlain(text), when = askWhen(q), expiredOnly = /\b(expired|lapsed|overdue)\b/.test(q);
+  const neg = ASK_NO.test(q);
+  const wantsExpiry = /\b(expir\w*|renew\w*|due|running out|run out)\b/.test(q);
+  const workerWords = [...ASK_SKILLS, ...ASK_NATS].some(s => s[1].test(q)) || /\b(bcss|csoc|permits?|levy|levies|who|workers?)\b/.test(q);
+  const first = askLorries(q, when, expiredOnly) || askHome(q) || askOverheads(q) || (/\b(price|prices|supplier|suppliers|cheapest|materials?)\b/.test(q) && askMaterials(q));
+  if (first) return first;
+  const project = askProjects(q);
+  if (project && !project.weak) return project;
+  if (!/\b(bcss|csoc|permits?|levy)\b/.test(q)) { const r = askRenewals(q, when, expiredOnly); if (r) return r; }
+  const worker = askWorkers(q, neg, when, wantsExpiry);
+  if (worker && (workerWords || !project)) return worker;
+  return project || worker || askMaterials(q);
+}
+
+let askSeq = 0;
+async function askRun(text) {
+  const input = document.getElementById('ask-input'), out = document.getElementById('ask-answer');
+  if (text !== undefined) input.value = text;
+  const q = input.value.trim(), seq = ++askSeq;
+  document.getElementById('ask-clear').style.display = q ? '' : 'none';
+  if (!q) { out.innerHTML = ''; return; }
+  out.innerHTML = '<div class="ask-meta">Checking the sheets…</div>';
+  // Re-read the Worker List if it is more than a minute old; the rest is refreshed by the page itself
+  const old = c => !c || Date.now() - c.fetchedAt > 60000;
+  await Promise.allSettled([old(workerSheetCache) && loadWorkerSheet(true), !overheadSheetCache && loadOverheadSheet(false), !sheetCache && loadSheetData(false), !quotCache && loadQuotations(false),
+    /\b(leave|tickets?|overseas|home)\b/i.test(q) && loadAirTickets(true)]);
+  if (seq !== askSeq) return;   // a newer question was asked meanwhile
+  let a = null;
+  try { a = askAnswer(q); } catch (e) { console.warn('Ask box:', e); }
+  if (!a) {
+    out.innerHTML = `<div class="ask-title">I could not work out that question</div><div class="ask-meta">Try a skill, a certificate, a worker, a project, a lorry or a quotation, for example "who has forklift" or "permits expiring in 3 months".</div>`;
+    return;
+  }
+  const stale = a.tab === 'workers' && !workerSheetCache;
+  out.innerHTML = `<div class="ask-title">${airEsc(a.title)}</div>
+    <div class="ask-meta">Searched for: ${airEsc(a.understood)}${stale ? ' · <strong style="color:#B3221A">Worker List could not be reached, so this is an old saved copy</strong>' : ''}</div>
+    ${a.rows.length ? `<div class="ask-table"><table><thead><tr>${a.head.map(h => `<th>${airEsc(h)}</th>`).join('')}</tr></thead><tbody>${a.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    ${a.note ? `<div class="ask-meta">${a.note}</div>` : ''}
+    <button class="btn" onclick="switchTab('${a.tab}')"${a.tab === 'works' ? ' style="display:none"' : ''}>Open the full list</button>`;
+}
+document.getElementById('ask-chips').innerHTML = ASK_EXAMPLES.map(e => `<button type="button" class="ask-chip" onclick="askRun(this.textContent)">${e}</button>`).join('');
 
 switchTab('works');
 </script>
