@@ -301,6 +301,8 @@
   .modal-backdrop { background: rgba(0,0,0,.5); }
   .skill-pill:not(.has) { background: #fff; border-color: var(--border); }
   .skill-pill.has { font-weight: 600; border-color: #E3CE8C; }
+  .skill-pill.soon { background: #FFF1DC; border-color: #E9B978; color: #944E00; }
+  .skill-pill.expired { background: #FBE2DF; border-color: #E9B1AC; color: #B3221A; }
   button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-solid); outline-offset: 2px; }
   @media (max-width: 760px) {
     header { height: auto; flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
@@ -1015,6 +1017,7 @@
       <option value="Work at Height">Work at Height</option>
       <option value="Scissor Lift">Scissor Lift</option>
       <option value="Boom Lift">Boom Lift</option>
+      <option value="Forklift">Forklift</option>
     </select>
     <span class="worker-count" id="worker-count"></span>
   </div>
@@ -1219,7 +1222,7 @@
 // DATA
 // ══════════════════════════════════════════
 
-const SKILLS = ['Supervisor','Driver','Welding / Metal','Tiling','Brick Walls','Plastering & Partition Works','Electrical','Plumber','Civil','Exhaust','Aircon','Carpentry','Limited','Coretrade','Work at Height','Scissor Lift','Boom Lift'];
+const SKILLS = ['Supervisor','Driver','Welding / Metal','Tiling','Brick Walls','Plastering & Partition Works','Electrical','Plumber','Civil','Exhaust','Aircon','Carpentry','Limited','Coretrade','Work at Height','Scissor Lift','Boom Lift','Forklift'];
 
 const WORKERS = [
   // Nationality: Bangladeshi
@@ -1848,6 +1851,29 @@ function normaliseDate(str) {
   return String(d).padStart(2,'0') + '/' + String(mo).padStart(2,'0') + '/' + y;
 }
 
+// ── Skill and certificate cells (Coretrade, Scissor Lift, Boom Lift, Forklift and so on) ──
+// "Y" means held. A full date also means held, and is its expiry date.
+// Anything like Mar'28 is the month it is due, so it is not held yet. "-" or blank means no.
+function readSkillCell(v) {
+  const t = (v || '').trim();
+  if (/^(y|yes)$/i.test(t)) return { held: true };
+  const date = normaliseDate(t);
+  if (date) return { held: true, date };
+  if (/^[A-Za-z]{3,9}[\s'\u2019\-]*\d{2,4}$/.test(t)) return { held: false, due: t };
+  return { held: false };
+}
+const noExpiry = d => /\/9999$/.test(d || '');
+const certExpired = (w, s) => { const c = (w.certs || {})[s]; return !!(c && c.date && isExpired(c.date)); };
+
+function skillPillHTML(w, s) {
+  const c = (w.certs || {})[s] || {};
+  if (!w.skills.includes(s)) return `<span class="skill-pill">${s}${c.due ? ' (due ' + airEsc(c.due) + ')' : ''}</span>`;
+  if (!c.date) return `<span class="skill-pill has">${s}</span>`;
+  if (noExpiry(c.date)) return `<span class="skill-pill has">${s} · no expiry</span>`;
+  if (isExpired(c.date)) return `<span class="skill-pill has expired">${s} · expired ${c.date}</span>`;
+  return `<span class="skill-pill has${daysUntil(c.date) <= 120 ? ' soon' : ''}">${s} · to ${c.date}</span>`;
+}
+
 // BCSS counts as held when marked Passed, or when an expiry date is filled in, unless that date has passed
 const bcssIs = (w, re) => re.test(w.bcssStatus || '');
 const bcssHeld = w => (bcssIs(w, /^passed$/i) || !!w.bcss) && !(w.bcss && isExpired(w.bcss));
@@ -1867,7 +1893,7 @@ function csocNoDateLabel(w) {
 function bcssLabel(w) {
   if (!bcssTracked(w)) return `<span style="color:var(--text3)">${w.bcssStatus ? 'Not required' : '—'}</span>`;
   if (w.bcss && daysUntil(w.bcss) <= 120) return `${daysPillHTML(w.bcss)}${bcssIs(w, /^booked$/i) ? ' <span class="days-pill warning">Booked</span>' : ''}`;
-  if (bcssHeld(w)) return `<span class="qs-awarded">Passed</span>${w.bcss ? `<div style="font-size:12.5px;color:var(--text3);margin-top:3px">to ${w.bcss}</div>` : ''}`;
+  if (bcssHeld(w)) return `<span class="qs-awarded">Passed</span>${w.bcss ? `<div style="font-size:12.5px;color:var(--text3);margin-top:3px">${noExpiry(w.bcss) ? 'No expiry' : 'to ' + w.bcss}</div>` : ''}`;
   if (bcssIs(w, /^booked$/i)) return '<span class="days-pill warning">Booked</span>';
   return `<span class="days-pill critical">${bcssIs(w, /^not gone/i) ? 'Not gone yet' : 'No record'}</span>`;
 }
@@ -2023,7 +2049,7 @@ function buildImpTable(workers) {
       </tr></thead>
       <tbody>
         ${workers.map(w => {
-          const skillPills = SKILLS.map(s => `<span class="skill-pill${w.skills.includes(s)?' has':''}">${s}</span>`).join('');
+          const skillPills = SKILLS.map(s => skillPillHTML(w, s)).join('');
           return `<tr>
             <td style="color:var(--text3)">${w.ref}</td>
             <td><strong>${w.name}</strong></td>
@@ -2046,7 +2072,7 @@ function buildImpTable(workers) {
 function renderCrews() {
   const SKILL_LIST = ['Supervisor','Driver','Welding / Metal','Tiling','Brick Walls',
     'Plastering & Partition Works','Electrical','Plumber','Civil','Exhaust','Aircon',
-    'Carpentry','Limited','Coretrade','Work at Height','Scissor Lift','Boom Lift'];
+    'Carpentry','Limited','Coretrade','Work at Height','Scissor Lift','Boom Lift','Forklift'];
   const b = document.getElementById('crew-body');
   if (!WORKERS || WORKERS.length === 0) {
     b.innerHTML = '<tr><td colspan="3" class="no-results">Loading worker data...</td></tr>';
@@ -2056,7 +2082,7 @@ function renderCrews() {
   SKILL_LIST.forEach(s => skillMap[s] = []);
   WORKERS.forEach(w => {
     if (!w.skills) return;
-    w.skills.forEach(s => { if (skillMap[s] !== undefined) skillMap[s].push(w.name); });
+    w.skills.forEach(s => { if (skillMap[s] !== undefined) skillMap[s].push(w.name + (certExpired(w, s) ? ' (expired)' : '')); });
   });
   b.innerHTML = SKILL_LIST.filter(s => skillMap[s].length > 0).map(skill => {
     const workers = skillMap[skill];
@@ -2376,7 +2402,7 @@ function renderWorkers() {
   b.innerHTML = Object.entries(groups).map(([nat, workers]) => {
     const header = `<tr class="nat-header"><td colspan="10">Nationality: ${nat} — ${workers.length} worker${workers.length!==1?'s':''}</td></tr>`;
     const rows = workers.map(w => {
-      const skillPills = SKILLS.map(s => `<span class="skill-pill${w.skills.includes(s)?' has':''}">${s}</span>`).join('');
+      const skillPills = SKILLS.map(s => skillPillHTML(w, s)).join('');
       const ec = expiryClass(w.expiry);
       return `<tr>
         <td style="color:var(--text3)">${w.ref}</td>
@@ -3427,7 +3453,7 @@ function detectLevyMismatches() {
   if (!OH_DATA.wages || OH_DATA.wages.length === 0) return [];
 
   const coretradeNames = new Set(
-    WORKERS.filter(w => w.skills && w.skills.includes('Coretrade')).map(w => normName(w.name))
+    WORKERS.filter(w => w.skills && w.skills.includes('Coretrade') && !certExpired(w, 'Coretrade')).map(w => normName(w.name))
   );
 
   return OH_DATA.wages
@@ -3500,11 +3526,23 @@ let workerSheetCache = null;
 let overheadSheetCache = null;
 
 // ── Worker Sheet Live Load ──
+// Reads the "Current" tab as plain CSV. The gviz feed blanks out cells when a column mixes dates
+// with text such as Y, so it is only the fallback.
+const WORKER_TAB_GID = '740892117';
+async function fetchWorkerCSV() {
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${WORKER_SHEET_ID}/export?format=csv&gid=${WORKER_TAB_GID}`, { cache: 'no-store' });
+    const text = res.ok ? await res.text() : '';
+    if (/^"?Ref"?,/m.test(text)) return text;
+  } catch(e) { /* use the fallback below */ }
+  const res = await sheetFetch(SHEET_CSV_BASE(WORKER_SHEET_ID) + encodeURIComponent('Current'));
+  return res.text();
+}
+
 async function loadWorkerSheet(forceRefresh) {
   if (workerSheetCache && !forceRefresh) { renderWorkersFromSheet(); return; }
   try {
-    const res = await sheetFetch(SHEET_CSV_BASE(WORKER_SHEET_ID) + encodeURIComponent('Current'));
-    const csv = await res.text();
+    const csv = await fetchWorkerCSV();
     workerSheetCache = { rows: parseCSV(csv), fetchedAt: new Date() };
     renderWorkersFromSheet();
   } catch(e) {
@@ -3517,7 +3555,7 @@ function renderWorkersFromSheet() {
   const { rows, fetchedAt } = workerSheetCache;
   // Parse: skip header rows until we hit "Ref" row
   // Format: Ref, Name, DOB, FIN, WP, Expiry, Supervisor, Driver, Welding/Metal, Tiling, Brick Walls, Plastering, Electrical, Plumber, Civil, Exhaust, Aircon, Carpentry, Limited, Coretrade, Work at Height, Scissor Lift, Boom Lift
-  const SKILL_COLS = ['Supervisor','Driver','Welding / Metal','Tiling','Brick Walls','Plastering & Partition Works','Electrical','Plumber','Civil','Exhaust','Aircon','Carpentry','Limited','Coretrade','Work at Height','Scissor Lift','Boom Lift'];
+  const SKILL_COLS = ['Supervisor','Driver','Welding / Metal','Tiling','Brick Walls','Plastering & Partition Works','Electrical','Plumber','Civil','Exhaust','Aircon','Carpentry','Limited','Coretrade','Work at Height','Scissor Lift','Boom Lift','Forklift'];
   let headerRow = -1;
   rows.forEach((r,i) => { if (r[0]==='Ref') headerRow = i; });
   if (headerRow === -1) headerRow = 0;
@@ -3536,6 +3574,11 @@ function renderWorkersFromSheet() {
   const bcssCol = rows[headerRow].findIndex(h => /bcss\s*expiry/i.test(h || ''));
   const csocStatusCol = rows[headerRow].findIndex(h => /csoc\s*status/i.test(h || ''));
 
+  // Skill columns are found by heading too, so adding or moving a column in the sheet is safe
+  const headKey = h => (h || '').toLowerCase().replace(/[^a-z]/g, '');
+  const headKeys = rows[headerRow].map(headKey);
+  const skillCol = SKILL_COLS.map(s => headKeys.indexOf(headKey(s)));
+
   const workers = [];
   // Check header row itself for nationality (e.g. title row contains "Nationality: Bangladeshi")
   let currentNat = '';
@@ -3548,11 +3591,13 @@ function renderWorkersFromSheet() {
     const natRaw = getNatFromRow(r);
     if (natRaw) { currentNat = natRaw; continue; }
     if (!r[1]) continue;
-    const skills = SKILL_COLS.map((s,idx) => r[6+idx]==='Y' ? s : null).filter(Boolean);
+    const certs = {};
+    SKILL_COLS.forEach((s,idx) => { if (skillCol[idx] > -1) certs[s] = readSkillCell(r[skillCol[idx]]); });
+    const skills = SKILL_COLS.filter(s => certs[s] && certs[s].held);
     workers.push({
       ref: r[0], name: r[1].trim(), dob: r[2], fin: r[3], wp: r[4],
       expiry: r[5], csoc: csocCol > -1 ? normaliseDate(r[csocCol]) : '', csocStatus: csocStatusCol > -1 ? (r[csocStatusCol] || '').trim() : '',
-      bcssStatus: bcssStatusCol > -1 ? (r[bcssStatusCol] || '').trim() : '', bcss: bcssCol > -1 ? normaliseDate(r[bcssCol]) : '', nationality: currentNat, skills
+      bcssStatus: bcssStatusCol > -1 ? (r[bcssStatusCol] || '').trim() : '', bcss: bcssCol > -1 ? normaliseDate(r[bcssCol]) : '', nationality: currentNat, skills, certs
     });
   }
 
