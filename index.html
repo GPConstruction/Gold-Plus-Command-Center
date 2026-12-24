@@ -671,7 +671,9 @@
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
     <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit#gid=20261224" target="_blank" class="btn btn-gold" style="font-size:13.5px">Add or edit subcontractors ↗</a>
     <button class="btn" onclick="loadSubconSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
-    <select class="filter-select" id="subcon-filter-trade" onchange="renderSubcons()"><option value="">All trades</option></select>
+    <input class="search-box" id="subcon-search" type="text" placeholder="Search name, trade, contact, notes…" aria-label="Search subcontractors" oninput="renderSubcons()">
+    <select class="filter-select" id="subcon-filter-trade" aria-label="Trade" onchange="renderSubcons()"><option value="">All trades</option></select>
+    <span class="worker-count" id="subcon-count" style="margin-left:0"></span>
     <span id="subcon-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
   </div>
   <div id="subcon-local"></div>
@@ -4855,12 +4857,16 @@ function renderSubcons() {
   const trades = [...new Set(all.flatMap(tradesOf))].sort();
   sel.innerHTML = '<option value="">All trades</option>' + trades.map(t => `<option>${airEsc(t)}</option>`).join('');
   sel.value = trades.includes(picked) ? picked : '';
-  const list = all.filter(s => !sel.value || tradesOf(s).includes(sel.value)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
+  // Every word typed must appear somewhere in the row; a phone number matches with or without spaces
+  const typed = document.getElementById('subcon-search').value.trim().toLowerCase(), words = typed.split(/\s+/).filter(Boolean), digits = /^[\d\s+-]+$/.test(typed) ? typed.replace(/\D/g, '') : '';
+  const found = s => { const t = [s.name, s.trade, s.contact, s.phone, s.projects, s.notes].join(' ').toLowerCase(); return words.every(w => t.includes(w)) || (!!digits && s.phone.replace(/\D/g, '').includes(digits)); };
+  const list = all.filter(s => (!sel.value || tradesOf(s).includes(sel.value)) && found(s)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
+  document.getElementById('subcon-count').textContent = all.length ? (list.length === all.length ? airPlural(all.length, 'subcontractor') : `${list.length} of ${all.length}`) : '';
   const word = ['', 'Poor', 'OK', 'Good', 'Excellent'], colour = ['', '#B3221A', '#944E00', '#7A5C08', '#17693A'];
   const old = localSubcons();
   document.getElementById('subcon-local').innerHTML = old.length ? `<div class="notice" style="margin-bottom:12px"><strong>Saved only on this computer (${old.length}):</strong> ${old.map(s => airEsc([s.name, s.trade, s.contact, s.phone].filter(Boolean).join(', '))).join('; ')}. Please copy them into the sheet so everyone can see them.</div>` : '';
   document.getElementById('subcon-list').innerHTML = !list.length
-    ? `<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">${subconCache ? 'No subcontractors entered yet. Use "Add or edit subcontractors" to start.' : 'Not loaded.'}</div>`
+    ? `<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">${all.length ? 'No subcontractor matches. Try a shorter word or another trade.' : subconCache ? 'No subcontractors entered yet. Use "Add or edit subcontractors" to start.' : 'Not loaded.'}</div>`
     : `<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Trade</th><th>Contact</th><th>Phone</th><th>Rating</th><th>Past projects</th><th>Notes</th></tr></thead><tbody>${list.map(s => `<tr>
         <td><strong>${airEsc(s.name)}</strong></td><td>${tradesOf(s).map(t => `<span class="tag tag-grey">${airEsc(t)}</span>`).join(' ') || '—'}</td><td>${airEsc(s.contact) || '—'}</td>
         <td style="white-space:nowrap">${s.phone ? `<a href="tel:${airEsc(s.phone.replace(/[^\d+]/g, ''))}">${airEsc(s.phone)}</a>` : '—'}</td>
