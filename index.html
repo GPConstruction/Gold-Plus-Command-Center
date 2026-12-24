@@ -1075,19 +1075,8 @@
     <span id="overhead-sheet-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
     <a href="https://docs.google.com/spreadsheets/d/1WW7iZ2HfiNsNqR9Ikuk1LgRfQD32UD_Vi7pdL5Hehf0/edit" target="_blank" class="btn" style="font-size:12.5px">Open Sheet ↗</a>
   </div>
-  <!-- Levy fix banner (hidden until a live mismatch is detected) -->
-  <div id="levy-fix-banner" style="display:none;background:#FDF6DD;border:1px solid #E6D08A;border-radius:8px;padding:14px 16px;margin-bottom:16px;align-items:center;gap:16px;flex-wrap:wrap">
-    <div style="flex:1;min-width:200px">
-      <div style="font-size:13.5px;font-weight:700;color:#6B4F04;margin-bottom:3px">⚠ Levy Correction Pending</div>
-      <div id="levy-fix-title-text" style="font-size:12.5px;color:var(--text3)"></div>
-      <div id="levy-fix-saving-text" style="font-size:12.5px;color:var(--text3)"></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px">
-      <button id="levy-fix-btn" class="btn btn-gold" onclick="applyLevyFix()" style="font-size:13.5px;white-space:nowrap">Apply Fix to Google Sheets</button>
-      <span id="levy-fix-status" style="font-size:12.5px"></span>
-      <button onclick="document.getElementById('levy-fix-banner').style.display='none'" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;line-height:1">✕</button>
-    </div>
-  </div>
+  <!-- Levy check: Coretrade against the Monthly Levy column, both from the Worker List -->
+  <div id="levy-fix-banner" style="display:none;background:#FDF6DD;border:1px solid #E6D08A;border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;line-height:1.6"></div>
 
   <!-- KPI strip -->
   <div class="oh-kpi-grid" id="oh-kpis"></div>
@@ -1134,6 +1123,7 @@
   <!-- Wages detail -->
   <div class="card" style="margin-bottom:16px">
     <div class="card-header"><h3>👷 Wages, Levy & CPF</h3><p id="oh-wage-total"></p></div>
+    <div class="notice" style="margin:0 0 12px;font-size:13px">The names below come from the older "Wages, Levy &amp; Etc" tab and some amounts are out of date. The total above is from the Nov 2026 payroll, so the two do not add up to the same figure.</div>
     <div style="overflow-x:auto">
       <table class="oh-detail-table">
         <thead><tr><th>Name</th><th>Wages</th><th>CPF</th><th>Levy</th><th>Security Bond + SDL</th><th>Lodging</th><th>Monthly Total</th></tr></thead>
@@ -3442,10 +3432,9 @@ async function writeBatchToSheet(sheet, updates) {
   return results.every(Boolean);
 }
 
-// ── Dynamic levy correction detection ──
-// Cross-references live Worker List (Coretrade skill flag) against live Wages sheet (levy amount).
-// Any worker with Coretrade still billed at the non-Coretrade rate ($900) is flagged automatically —
-// no hardcoded names or row numbers.
+// ── Levy check ──
+// Compares each worker's Coretrade with his levy, both in the Worker List. MOM's construction rates for
+// Bangladeshi, Indian and Myanmar work permit holders: $500 higher-skilled, $900 basic-skilled.
 const NON_CORETRADE_LEVY = 900;
 const CORETRADE_LEVY = 500;
 
@@ -3453,77 +3442,34 @@ function normName(s) {
   return (s || '').toLowerCase().replace(/[^a-z]/g, '');
 }
 
-function detectLevyMismatches() {
-  if (!Array.isArray(WORKERS) || WORKERS.length === 0) return [];
-  if (!OH_DATA.wages || OH_DATA.wages.length === 0) return [];
-
-  const coretradeNames = new Set(
-    WORKERS.filter(w => w.skills && w.skills.includes('Coretrade') && !certExpired(w, 'Coretrade')).map(w => normName(w.name))
-  );
-
-  return OH_DATA.wages
-    .map((w, idx) => ({ ...w, sheetRowIndex: idx }))
-    .filter(w => w.levy === NON_CORETRADE_LEVY && coretradeNames.has(normName(w.name)));
+function checkLevies() {
+  const live = !!workerSheetCache && WORKERS.some(w => parseMoney(w.levy));
+  const out = { tooHigh: [], tooLow: [], blank: [] };
+  if (!live) return out;
+  WORKERS.forEach(w => {
+    if (w.nationality === 'Singaporean') return;
+    const levy = parseMoney(w.levy), valid = w.skills.includes('Coretrade') && !certExpired(w, 'Coretrade');
+    if (!levy) { if ((w.levy || '').trim() !== '-') out.blank.push(w); return; }
+    if (!['Bangladeshi', 'Indian', 'Myanmar'].includes(w.nationality)) return;
+    if (valid && levy === NON_CORETRADE_LEVY) out.tooHigh.push(w);
+    if (!valid && levy === CORETRADE_LEVY) out.tooLow.push(w);
+  });
+  return out;
 }
 
 function renderLevyBanner() {
   const banner = document.getElementById('levy-fix-banner');
   if (!banner) return;
-  const mismatches = detectLevyMismatches();
-
-  if (mismatches.length === 0) {
-    banner.style.display = 'none';
-    return;
-  }
-
-  const names = mismatches.map(m => m.name).join(', ');
-  const monthlySaving = mismatches.length * (NON_CORETRADE_LEVY - CORETRADE_LEVY);
-  banner.style.display = 'flex';
-  banner.querySelector('#levy-fix-title-text').textContent =
-    `${names} ${mismatches.length===1?'has':'have'} Coretrade — levy should be $${CORETRADE_LEVY}, not $${NON_CORETRADE_LEVY}.`;
-  banner.querySelector('#levy-fix-saving-text').innerHTML =
-    `Saving: <strong style="color:#17693A">$${monthlySaving.toLocaleString()}/month · $${(monthlySaving*12).toLocaleString()}/year</strong>`;
-  banner._mismatches = mismatches;
-}
-
-// ── Apply detected levy corrections to the live Wages sheet ──
-async function applyLevyFix() {
-  const btn = document.getElementById('levy-fix-btn');
-  const status = document.getElementById('levy-fix-status');
-  const banner = document.getElementById('levy-fix-banner');
-  const mismatches = banner._mismatches || detectLevyMismatches();
-  if (mismatches.length === 0) return;
-
-  btn.disabled = true;
-  btn.textContent = 'Applying…';
-  status.textContent = '';
-
-  const WAGE_SHEET = 'Wages, Levy & Etc';
-  const LEVY_COL = 4; // Column D
-  // sheetRowIndex is 0-based into the parsed data rows; actual sheet row = header offset + index + 1.
-  // wageStart marks the header row (0-based) found during parsing — data begins the row after it.
-  const headerOffset = (window._wageHeaderRow ?? 0) + 2; // +1 for 1-indexing, +1 for row after header
-
-  const updates = mismatches.map(m => ({
-    row: headerOffset + m.sheetRowIndex,
-    col: LEVY_COL,
-    value: CORETRADE_LEVY
-  }));
-  const ok = await writeBatchToSheet(WAGE_SHEET, updates);
-
-  if (ok) {
-    btn.textContent = '✓ Done';
-    btn.style.borderColor = '#2E7D52';
-    btn.style.color = '#17693A';
-    status.textContent = `${mismatches.length} levy rate${mismatches.length!==1?'s':''} updated. Refreshing overheads…`;
-    status.style.color = '#17693A';
-    setTimeout(() => loadOverheadSheet(true), 1500);
-  } else {
-    btn.disabled = false;
-    btn.textContent = 'Apply Levy Fix';
-    status.textContent = '⚠ Failed — check Apps Script deployment';
-    status.style.color = '#B3221A';
-  }
+  const { tooHigh, tooLow, blank } = checkLevies(), names = l => l.map(w => `<strong>${airEsc(w.name)}</strong>`).join(', ');
+  const gap = NON_CORETRADE_LEVY - CORETRADE_LEVY, lines = [];
+  if (tooHigh.length) lines.push(`<div>Has Coretrade but listed at $${NON_CORETRADE_LEVY}: ${names(tooHigh)}. If MOM is charging this, you could save $${(tooHigh.length * gap).toLocaleString()} a month.</div>`);
+  if (tooLow.length) lines.push(`<div>Listed at $${CORETRADE_LEVY} without a valid Coretrade: ${tooLow.map(w => {
+    const c = (w.certs || {}).Coretrade || {};
+    return `<strong>${airEsc(w.name)}</strong> (${c.date ? 'expired ' + c.date : c.due ? 'due ' + airEsc(c.due) : 'none recorded'})`; }).join(', ')}. Check the MOM bill, because the rate may be $${NON_CORETRADE_LEVY}.</div>`);
+  if (blank.length) lines.push(`<div>No levy entered: ${names(blank)}.</div>`);
+  banner.style.display = lines.length ? 'block' : 'none';
+  banner.innerHTML = lines.length ? `<div style="font-weight:700;color:#6B4F04;margin-bottom:4px">⚠ Levy check: ${tooHigh.length + tooLow.length + blank.length} to look at</div>${lines.join('')}
+    <a href="https://docs.google.com/spreadsheets/d/${WORKER_SHEET_ID}/edit#gid=${WORKER_TAB_GID}" target="_blank" class="btn" style="display:inline-block;margin-top:8px;font-size:13px">Open the Worker List ↗</a>` : '';
 }
 
 let sheetCache = null;
@@ -3854,10 +3800,14 @@ function renderOverheadsFromSheet() {
   // Parse wages
   const wageStart = wages.findIndex(r => r[1]==='Wages' || r[2]==='CPF' || r[0]==='Wages' || r[1]==='CPF');
   window._wageHeaderRow = wageStart;
+  // Columns are found by heading. The monthly wage sits just left of CPF (the column before it is the daily rate)
+  const wageHead = (wages[wageStart] || []).map(h => (h || '').trim().toLowerCase());
+  const wageCol = (re, d) => { const i = wageHead.findIndex(h => re.test(h)); return i > -1 ? i : d; };
+  const wCpf = wageCol(/^cpf/, 3), wLevy = wageCol(/^levy/, 4), wBond = wageCol(/^security bond/, 5), wLodge = wageCol(/^lodging/, 6);
   const wageRows = wages.slice(wageStart+1).filter(r => r[0]!=='Total' && r[0]!=='Wages' && (parseMoney(r[1])||parseMoney(r[2])||parseMoney(r[3])||parseMoney(r[4])));
   const parsedWages = wageRows.map(r => ({
-    name: r[0] ? r[0].trim() : '(unnamed)', wages: parseMoney(r[1]), cpf: parseMoney(r[2]),
-    levy: parseMoney(r[3]), bond: parseMoney(r[4]), lodging: parseMoney(r[5])
+    name: r[0] ? r[0].trim() : '(unnamed)', wages: parseMoney(r[wCpf-1]), cpf: parseMoney(r[wCpf]),
+    levy: parseMoney(r[wLevy]), bond: parseMoney(r[wBond]), lodging: parseMoney(r[wLodge])
   })).filter(w => (w.wages+w.cpf+w.levy+w.bond) > 0);
 
   // Parse software
@@ -4901,17 +4851,18 @@ async function loadSubconSheet(forceRefresh) {
 
 function renderSubcons() {
   const all = loadSubcons(), sel = document.getElementById('subcon-filter-trade'), picked = sel.value;
-  const trades = [...new Set(all.map(s => s.trade).filter(Boolean))].sort();
+  const tradesOf = s => s.trade.split(',').map(t => t.trim()).filter(Boolean); // one company can have several trades
+  const trades = [...new Set(all.flatMap(tradesOf))].sort();
   sel.innerHTML = '<option value="">All trades</option>' + trades.map(t => `<option>${airEsc(t)}</option>`).join('');
   sel.value = trades.includes(picked) ? picked : '';
-  const list = all.filter(s => !sel.value || s.trade === sel.value).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
+  const list = all.filter(s => !sel.value || tradesOf(s).includes(sel.value)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
   const word = ['', 'Poor', 'OK', 'Good', 'Excellent'], colour = ['', '#B3221A', '#944E00', '#7A5C08', '#17693A'];
   const old = localSubcons();
   document.getElementById('subcon-local').innerHTML = old.length ? `<div class="notice" style="margin-bottom:12px"><strong>Saved only on this computer (${old.length}):</strong> ${old.map(s => airEsc([s.name, s.trade, s.contact, s.phone].filter(Boolean).join(', '))).join('; ')}. Please copy them into the sheet so everyone can see them.</div>` : '';
   document.getElementById('subcon-list').innerHTML = !list.length
     ? `<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">${subconCache ? 'No subcontractors entered yet. Use "Add or edit subcontractors" to start.' : 'Not loaded.'}</div>`
     : `<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Trade</th><th>Contact</th><th>Phone</th><th>Rating</th><th>Past projects</th><th>Notes</th></tr></thead><tbody>${list.map(s => `<tr>
-        <td><strong>${airEsc(s.name)}</strong></td><td>${s.trade ? `<span class="tag tag-grey">${airEsc(s.trade)}</span>` : '—'}</td><td>${airEsc(s.contact) || '—'}</td>
+        <td><strong>${airEsc(s.name)}</strong></td><td>${tradesOf(s).map(t => `<span class="tag tag-grey">${airEsc(t)}</span>`).join(' ') || '—'}</td><td>${airEsc(s.contact) || '—'}</td>
         <td style="white-space:nowrap">${s.phone ? `<a href="tel:${airEsc(s.phone.replace(/[^\d+]/g, ''))}">${airEsc(s.phone)}</a>` : '—'}</td>
         <td style="white-space:nowrap;color:${colour[s.rating] || 'var(--text3)'}">${s.rating ? '★'.repeat(s.rating) + ' ' + word[s.rating] : '—'}</td>
         <td style="font-size:13.5px">${airEsc(s.projects) || '—'}</td><td style="font-size:13.5px">${airEsc(s.notes) || '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -5725,7 +5676,7 @@ function askRunning(q) {
 }
 
 function askSubcons(q) {
-  if (!/\bsub ?con\w*\b/.test(q)) return null;
+  if (!/\bsub ?con\w*\b|\b(lorry|crane) (crane|lorry|truck)s?\b/.test(q)) return null;
   const all = loadSubcons(), w = askTokens(q).filter(t => !/^sub ?con/.test(t));
   const hit = w.length ? all.filter(x => w.every(t => askPlain([x.name, x.trade, x.notes, x.projects].join(' ')).includes(' ' + askStem(t)))) : all;
   return { tab: 'subcons', title: askS(hit.length, 'subcontractor'), understood: 'subcontractors' + (w.length ? ' · ' + w.join(' ') : ''), note: all.length ? '' : 'Nothing has been entered in the Subcontractors tab yet.',
