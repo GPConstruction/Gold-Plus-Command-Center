@@ -4845,17 +4845,21 @@ async function loadSubconSheet(forceRefresh) {
     const res = await sheetFetch(SHEET_CSV_BASE(SHEET_ID).replace('&sheet=', '&headers=1&gid=') + '20261224'); // by tab id, so renaming the tab is safe
     const rows = airCSV(await res.text()), head = (rows[0] || []).map(h => h.trim().toLowerCase());
     const col = t => head.findIndex(h => h.startsWith(t));
-    const c = { name: col('company'), type: col('type'), trade: col('trade'), contact: col('contact'), phone: col('phone'), rating: col('rating'), projects: col('past projects'), notes: col('notes') };
+    const c = { name: col('company'), type: col('type'), trade: col('trade'), contact: col('contact'), phone: col('phone'), email: col('email'), rating: col('rating'), projects: col('past projects'), notes: col('notes') };
     // Google returns the first tab when a tab is missing, so check the headings
     if (c.name < 0 || c.trade < 0 || c.phone < 0) throw new Error('the "Contractors & Suppliers" tab or one of its headings is missing');
     const get = (r, k) => c[k] > -1 ? (r[c[k]] || '').trim() : '';
-    subconCache = { fetchedAt: new Date(), rows: rows.slice(1).filter(r => get(r, 'name')).map(r => ({ name: get(r, 'name'), type: get(r, 'type'), trade: get(r, 'trade'), contact: get(r, 'contact'), phone: get(r, 'phone'),
+    subconCache = { fetchedAt: new Date(), rows: rows.slice(1).filter(r => get(r, 'name')).map(r => ({ name: get(r, 'name'), type: get(r, 'type'), trade: get(r, 'trade'), contact: get(r, 'contact'), phone: get(r, 'phone'), email: get(r, 'email'),
       rating: Math.min(4, Math.max(0, parseInt(get(r, 'rating')) || 0)), projects: get(r, 'projects'), notes: get(r, 'notes') })) };
     sync.textContent = `Live from Google Sheets · synced ${subconCache.fetchedAt.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' })}`;
   } catch (e) { sync.textContent = '⚠ Could not load: ' + e.message; }
   renderSubcons();
 }
 
+// A cell can hold several numbers or emails, separated by a comma, a slash or a new line. Each becomes its own link
+const cellParts = t => (t || '').split(/[\n,;\/]+/).map(x => x.trim()).filter(Boolean);
+const phoneLinks = t => cellParts(t).map(x => { const d = x.replace(/[^\d+]/g, ''); return d.length >= 8 ? `<a href="tel:${d}">${airEsc(x)}</a>` : airEsc(x); }).join('<br>');
+const mailLinks = t => cellParts(t).map(x => /^[^\s@"'<>]+@[^\s@"'<>]+$/.test(x) ? `<a href="mailto:${airEsc(x)}">${airEsc(x)}</a>` : airEsc(x)).join('<br>');
 const typeTag = s => s.type.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="type-tag ${/supplier/i.test(t) ? 'sup' : /consultant/i.test(t) ? 'cst' : 'con'}">${airEsc(t)}</span>`).join(' ') || '<span style="color:var(--text3)">Not set</span>';
 
 function renderSubcons() {
@@ -4866,7 +4870,7 @@ function renderSubcons() {
   sel.value = trades.includes(picked) ? picked : '';
   // Every word typed must appear somewhere in the row; a phone number matches with or without spaces
   const typed = document.getElementById('subcon-search').value.trim().toLowerCase(), words = typed.split(/\s+/).filter(Boolean), digits = /^[\d\s+-]+$/.test(typed) ? typed.replace(/\D/g, '') : '';
-  const found = s => { const t = [s.name, s.type, s.trade, s.contact, s.phone, s.projects, s.notes].join(' ').toLowerCase(); return words.every(w => t.includes(w)) || (!!digits && s.phone.replace(/\D/g, '').includes(digits)); };
+  const found = s => { const t = [s.name, s.type, s.trade, s.contact, s.phone, s.email, s.projects, s.notes].join(' ').toLowerCase(); return words.every(w => t.includes(w)) || (!!digits && s.phone.replace(/\D/g, '').includes(digits)); };
   const type = document.getElementById('subcon-filter-type').value;
   const list = all.filter(s => s.type.toLowerCase().includes(type) && (!sel.value || tradesOf(s).includes(sel.value)) && found(s)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
   document.getElementById('subcon-count').textContent = all.length ? (list.length === all.length ? `${airPlural(all.filter(s => /contractor/i.test(s.type)).length, 'contractor')}, ${airPlural(all.filter(s => /supplier/i.test(s.type)).length, 'supplier')}, ${airPlural(all.filter(s => /consultant/i.test(s.type)).length, 'consultant')}` : `${list.length} of ${all.length}`) : '';
@@ -4875,9 +4879,9 @@ function renderSubcons() {
   document.getElementById('subcon-local').innerHTML = old.length ? `<div class="notice" style="margin-bottom:12px"><strong>Saved only on this computer (${old.length}):</strong> ${old.map(s => airEsc([s.name, s.trade, s.contact, s.phone].filter(Boolean).join(', '))).join('; ')}. Please copy them into the sheet so everyone can see them.</div>` : '';
   document.getElementById('subcon-list').innerHTML = !list.length
     ? `<div class="no-results" style="padding:32px;text-align:center;color:var(--text3)">${all.length ? 'Nothing matches. Try a shorter word, or another type or trade.' : subconCache ? 'Nothing entered yet. Use "Add or edit" to start.' : 'Not loaded.'}</div>`
-    : `<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Type</th><th>Trade</th><th>Contact</th><th>Phone</th><th>Rating</th><th>Past projects</th><th>Notes</th></tr></thead><tbody>${list.map(s => `<tr>
-        <td><strong>${airEsc(s.name)}</strong></td><td>${typeTag(s)}</td><td>${tradesOf(s).map(t => `<span class="tag tag-grey">${airEsc(t)}</span>`).join(' ') || '—'}</td><td>${airEsc(s.contact) || '—'}</td>
-        <td style="white-space:nowrap">${s.phone ? `<a href="tel:${airEsc(s.phone.replace(/[^\d+]/g, ''))}">${airEsc(s.phone)}</a>` : '—'}</td>
+    : `<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Company</th><th>Type</th><th>Trade</th><th>Contact</th><th>Phone</th><th>Email</th><th>Rating</th><th>Past projects</th><th>Notes</th></tr></thead><tbody>${list.map(s => `<tr>
+        <td><strong>${airEsc(s.name)}</strong></td><td>${typeTag(s)}</td><td>${tradesOf(s).map(t => `<span class="tag tag-grey">${airEsc(t)}</span>`).join(' ') || '—'}</td><td style="white-space:pre-line">${airEsc(s.contact) || '—'}</td>
+        <td style="white-space:nowrap">${phoneLinks(s.phone) || '—'}</td><td>${mailLinks(s.email) || '—'}</td>
         <td style="white-space:nowrap;color:${colour[s.rating] || 'var(--text3)'}">${s.rating ? '★'.repeat(s.rating) + ' ' + word[s.rating] : '—'}</td>
         <td style="font-size:13.5px">${airEsc(s.projects) || '—'}</td><td style="font-size:13.5px">${airEsc(s.notes) || '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -5693,12 +5697,12 @@ function askRunning(q) {
 function askDirectory(q, only) {
   const w = askTokens(q).filter(t => !/^(sub|sub ?con\w*|contractors?|consultants?|con|does|do|directory)$/.test(t) && !ASK_PRICE_WORDS.test(t));
   const all = loadSubcons().filter(x => !only || new RegExp(only, 'i').test(x.type));
-  const hit = w.length ? all.filter(x => { const own = askPlain([x.name, x.trade, x.notes, x.projects].join(' ').replace(/,/g, ' ')); return w.every(t => own.includes(' ' + askStem(t))); }) : all;
+  const hit = w.length ? all.filter(x => { const own = askPlain([x.name, x.contact, x.trade, x.notes, x.projects].join(' ').replace(/,/g, ' ')); return w.every(t => own.includes(' ' + askStem(t))); }) : all;
   return { w, hit };
 }
 const askDirAnswer = (w, hit, what) => ({ tab: 'subcons', title: hit.length ? (hit.length > 3 ? askS(hit.length, 'company', 'companies') : hit.map(x => x.name).join(', ')) : 'None in the list', understood: what + (w.length ? ' · ' + w.join(' ') : ''),
-  note: hit.length ? '' : 'Nothing matches in the Contractors & Suppliers tab.', head: ['Name', 'Type', 'Trade', 'Contact', 'Phone'],
-  rows: hit.map(x => [`<strong>${airEsc(x.name)}</strong>`, typeTag(x), airEsc(x.trade) || '—', airEsc(x.contact) || '—', airEsc(x.phone) || '—']) });
+  note: hit.length ? '' : 'Nothing matches in the Contractors & Suppliers tab.', head: ['Name', 'Type', 'Trade', 'Contact', 'Phone', 'Email'],
+  rows: hit.map(x => [`<strong>${airEsc(x.name)}</strong>`, typeTag(x), airEsc(x.trade) || '—', airEsc(x.contact) || '—', phoneLinks(x.phone) || '—', mailLinks(x.email) || '—']) });
 
 function askSubcons(q) {
   const says = re => re.test(q), consult = says(/\bconsultants?\b/), named = says(/\b(qps?|lews?)\b/);
@@ -5733,7 +5737,7 @@ function askEverywhere(q) {
   [...RENEWALS.licences, ...RENEWALS.companyInsurance].forEach(i => all.push(['Renewal', i.name, i.renew ? 'Expires ' + i.renew : 'No date yet']));
   OH_DATA.properties.forEach(p => all.push(['Property', p.name, p.expiry || '']));
   OH_DATA.software.forEach(x => all.push(['Monthly cost', x.item, askMoney(x.cost)]));
-  loadSubcons().forEach(x => all.push([x.type || 'Company', x.name, [x.trade, x.phone, x.notes].filter(Boolean).join(', ')]));
+  loadSubcons().forEach(x => all.push([x.type || 'Company', x.name, [x.trade, x.contact, x.phone, x.email, x.notes].filter(Boolean).join(', ')]));
   (deployRows || []).forEach(r => all.push(['Deployment', `${r[3]} at ${r[2]}`, [r[1], r[4], r[7]].filter(Boolean).join(', ')]));
   if (airCache) airCache.trips.forEach(t => all.push(['Air ticket', t.name, airDate(t.left)]));
   askOffers().forEach(o => all.push(['Price', o.name, [o.supplier, o.price ? askMoney(o.price) : ''].filter(Boolean).join(', ')]));
