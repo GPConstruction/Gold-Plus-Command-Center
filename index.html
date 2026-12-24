@@ -304,6 +304,7 @@
   .type-tag { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
   .type-tag.con { background: #E3ECF7; color: #1F4A7A; }
   .type-tag.sup { background: #DDF2E4; color: #17693A; }
+  .type-tag.cst { background: #EFE6F7; color: #5B2E86; }
   .ask-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
   .ask-box label { display: block; font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
   .ask-line { display: flex; gap: 8px; }
@@ -675,7 +676,7 @@
     <a href="https://docs.google.com/spreadsheets/d/1jpaz_LB3ffmgX7lNojj4aV-GEOXC3HJAnedB0Oj88-s/edit#gid=20261224" target="_blank" class="btn btn-gold" style="font-size:13.5px">Add or edit ↗</a>
     <button class="btn" onclick="loadSubconSheet(true)" style="font-size:13.5px">↻ Refresh from Google Sheets</button>
     <input class="search-box" id="subcon-search" type="text" placeholder="Search name, trade, contact, notes…" aria-label="Search contractors and suppliers" oninput="renderSubcons()">
-    <select class="filter-select" id="subcon-filter-type" aria-label="Type" onchange="renderSubcons()"><option value="">Contractors and suppliers</option><option value="contractor">Contractors only</option><option value="supplier">Suppliers only</option></select>
+    <select class="filter-select" id="subcon-filter-type" aria-label="Type" onchange="renderSubcons()"><option value="">All types</option><option value="contractor">Contractors only</option><option value="supplier">Suppliers only</option><option value="consultant">Consultants only</option></select>
     <select class="filter-select" id="subcon-filter-trade" aria-label="Trade" onchange="renderSubcons()"><option value="">All trades</option></select>
     <span class="worker-count" id="subcon-count" style="margin-left:0"></span>
     <span id="subcon-sync" style="font-size:12.5px;color:var(--text3)">Loading…</span>
@@ -4855,7 +4856,7 @@ async function loadSubconSheet(forceRefresh) {
   renderSubcons();
 }
 
-const typeTag = s => s.type.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="type-tag ${/supplier/i.test(t) ? 'sup' : 'con'}">${airEsc(t)}</span>`).join(' ') || '<span style="color:var(--text3)">Not set</span>';
+const typeTag = s => s.type.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="type-tag ${/supplier/i.test(t) ? 'sup' : /consultant/i.test(t) ? 'cst' : 'con'}">${airEsc(t)}</span>`).join(' ') || '<span style="color:var(--text3)">Not set</span>';
 
 function renderSubcons() {
   const all = loadSubcons(), sel = document.getElementById('subcon-filter-trade'), picked = sel.value;
@@ -4868,7 +4869,7 @@ function renderSubcons() {
   const found = s => { const t = [s.name, s.type, s.trade, s.contact, s.phone, s.projects, s.notes].join(' ').toLowerCase(); return words.every(w => t.includes(w)) || (!!digits && s.phone.replace(/\D/g, '').includes(digits)); };
   const type = document.getElementById('subcon-filter-type').value;
   const list = all.filter(s => s.type.toLowerCase().includes(type) && (!sel.value || tradesOf(s).includes(sel.value)) && found(s)).sort((a, b) => a.trade.localeCompare(b.trade) || b.rating - a.rating || a.name.localeCompare(b.name));
-  document.getElementById('subcon-count').textContent = all.length ? (list.length === all.length ? `${airPlural(all.filter(s => /contractor/i.test(s.type)).length, 'contractor')}, ${airPlural(all.filter(s => /supplier/i.test(s.type)).length, 'supplier')}` : `${list.length} of ${all.length}`) : '';
+  document.getElementById('subcon-count').textContent = all.length ? (list.length === all.length ? `${airPlural(all.filter(s => /contractor/i.test(s.type)).length, 'contractor')}, ${airPlural(all.filter(s => /supplier/i.test(s.type)).length, 'supplier')}, ${airPlural(all.filter(s => /consultant/i.test(s.type)).length, 'consultant')}` : `${list.length} of ${all.length}`) : '';
   const word = ['', 'Poor', 'OK', 'Good', 'Excellent'], colour = ['', '#B3221A', '#944E00', '#7A5C08', '#17693A'];
   const old = localSubcons();
   document.getElementById('subcon-local').innerHTML = old.length ? `<div class="notice" style="margin-bottom:12px"><strong>Saved only on this computer (${old.length}):</strong> ${old.map(s => airEsc([s.name, s.trade, s.contact, s.phone].filter(Boolean).join(', '))).join('; ')}. Please copy them into the sheet so everyone can see them.</div>` : '';
@@ -5690,7 +5691,7 @@ function askRunning(q) {
 
 // Looks in the Contractors & Suppliers list. "only" limits it to one type
 function askDirectory(q, only) {
-  const w = askTokens(q).filter(t => !/^(sub|sub ?con\w*|contractors?|con|does|do|directory)$/.test(t) && !ASK_PRICE_WORDS.test(t));
+  const w = askTokens(q).filter(t => !/^(sub|sub ?con\w*|contractors?|consultants?|con|does|do|directory)$/.test(t) && !ASK_PRICE_WORDS.test(t));
   const all = loadSubcons().filter(x => !only || new RegExp(only, 'i').test(x.type));
   const hit = w.length ? all.filter(x => { const own = askPlain([x.name, x.trade, x.notes, x.projects].join(' ').replace(/,/g, ' ')); return w.every(t => own.includes(' ' + askStem(t))); }) : all;
   return { w, hit };
@@ -5700,9 +5701,11 @@ const askDirAnswer = (w, hit, what) => ({ tab: 'subcons', title: hit.length ? (h
   rows: hit.map(x => [`<strong>${airEsc(x.name)}</strong>`, typeTag(x), airEsc(x.trade) || '—', airEsc(x.contact) || '—', airEsc(x.phone) || '—']) });
 
 function askSubcons(q) {
-  if (!/\bsub ?con\w*\b|\bcontractors?\b|\b(lorry|crane) (crane|lorry|truck)s?\b/.test(q)) return null;
-  const both = /\bsuppliers?\b/.test(q), { w, hit } = askDirectory(q, both ? '' : 'contractor');
-  return askDirAnswer(w, hit, both ? 'contractors and suppliers' : 'contractors');
+  const says = re => re.test(q), consult = says(/\bconsultants?\b/), named = says(/\b(qps?|lews?)\b/);
+  if (!consult && !named && !says(/\bsub ?con\w*\b|\bcontractors?\b|\b(lorry|crane) (crane|lorry|truck)s?\b/)) return null;
+  const only = consult ? 'consultant' : named || says(/\bsuppliers?\b/) ? '' : 'contractor';
+  const { w, hit } = askDirectory(q.replace(/\bqps\b/g, 'qp').replace(/\blews\b/g, 'lew'), only);
+  return askDirAnswer(w, hit, only ? only + 's' : 'contractors, suppliers and consultants');
 }
 
 // "What is expiring soon?" with nothing named: every date in the app, soonest first
