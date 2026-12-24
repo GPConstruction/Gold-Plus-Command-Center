@@ -759,7 +759,7 @@
 
 <div class="panel active" id="panel-works">
   <form class="ask-box" onsubmit="askRun();return false">
-    <label for="ask-input">Ask about workers, projects, lorries or quotations</label>
+    <label for="ask-input">Ask about workers, material prices, projects, lorries or quotations</label>
     <div class="ask-line">
       <input id="ask-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="Who has BCSS?">
       <button type="submit" class="btn ask-go">Search</button>
@@ -3857,12 +3857,15 @@ function renderOverheadsFromSheet() {
   }));
 
   // Parse properties
-  const propRows = properties.filter(r => r[0] && !['Properties','Total'].includes(r[0].trim()) && parseMoney(r[9])!==0 && r[0].trim()!=='');
+  // The Total column has moved in the sheet before, so it is found by its heading
+  const propHead = (properties.find(r => /^properties$/i.test((r[0] || '').trim())) || []).map(h => (h || '').trim().toLowerCase());
+  const propTotal = propHead.indexOf('total') > -1 ? propHead.indexOf('total') : 9, propExpiry = propHead.findIndex(h => /expiry/.test(h));
+  const propRows = properties.filter(r => r[0] && r[0].trim() && !['Properties','Total'].includes(r[0].trim()) && parseMoney(r[propTotal]) !== 0);
   const parsedProps = propRows.map(r => ({
     name: r[0].trim(), fees: parseMoney(r[1]), instalment: parseMoney(r[2]),
     rent: parseMoney(r[3]), loan: parseMoney(r[4]), maint: parseMoney(r[5]),
     ema: parseMoney(r[6]), utilities: parseMoney(r[7]), parking: parseMoney(r[8]),
-    expiry: r[10] || ''
+    expiry: propExpiry > -1 ? r[propExpiry] || '' : ''
   }));
 
   // Parse wages
@@ -4575,8 +4578,8 @@ function parseCostsFeed(text) {
       const priced = l.filter(e => e.price > 0).sort((a, b) => a.price - b.price);
       const best = priced[0] || l[0];
       const label = best.size && !norm(best.name).includes(norm(best.size)) ? `${best.name} (${best.size})` : best.name;
-      return { name: label, unit: best.unit, price: best.price, updated: best.updated, supplier: best.supplier, perM2: best.perM2 || undefined,
-               alt: priced.slice(1).map(e => ({ price: e.price, supplier: e.supplier })) };
+      return { name: label, unit: best.unit, price: best.price, updated: best.updated, supplier: best.supplier, size: best.size, perM2: best.perM2 || undefined,
+               alt: priced.slice(1).map(e => ({ price: e.price, supplier: e.supplier, updated: e.updated })) };
     });
     return { id: g.id, icon: g.icon, label: g.label, items };
   }).filter(g => g.items.length);
@@ -5323,7 +5326,7 @@ async function loadFleet() {
 // Every answer says what it searched for, so a misread question is easy to notice.
 // ══════════════════════════════════════════
 const ASK_NO = /\b(no(?! (?:response|reply|expiry)\b)|not|without|never|lack\w*|missing|need|needs)\b/;
-const ASK_EXAMPLES = ['Who has BCSS?', 'Who has no CSOC?', 'Coretrade expiring in 4 months', 'Bangladeshi electricians', 'Permits expiring in 2027', 'Which lorry COE is due in 2027?', 'Pending quotations', 'How much is still to collect?'];
+const ASK_EXAMPLES = ['Who has BCSS?', 'Who has no CSOC?', 'Coretrade expiring in 4 months', 'Bangladeshi electricians', 'Permits expiring in 2027', 'Which lorry COE is due in 2027?', 'Pending quotations', 'How much is still to collect?', 'Who supplies the cheapest paint?', 'What is expiring soon?'];
 const ASK_SKILLS = [
   ['Coretrade', /\bcore ?trades?\b/], ['Scissor Lift', /\bscissors?\b/], ['Boom Lift', /\bboom\b/], ['Forklift', /\bfork ?lifts?\b/],
   ['Work at Height', /\b(work(ing)? at height|wah|heights?)\b/], ['Supervisor', /\bsupervis\w*/], ['Driver', /\b(drivers?|driving|can drive(?! (a |the )?(fork|boom|scissor)))\b/],
@@ -5338,6 +5341,7 @@ const ASK_STOP = new Set(('who whos what whats when whens where which how many m
   + 'show list tell find give please can could this that these those there their them they his her he she it its not no without still yet about now current status info details '
   + 'worker workers people person staff man men guys crew project projects job jobs client quotation quotations quote quotes lorry lorries vehicle vehicles price prices cost costs value '
   + 'expire expires expired expiring expiry renew renewal due valid until date dates month months day days week weeks year years next within before after left number total count bcss csoc '
+  + 'soon everything anything thing things coming upcoming most least highest biggest largest smallest also just really tell than '
   + 'permit permits work pass passes levy certificate certificates cert certs skill skills trade trades need needs missing pending confirmed rejected completed md mohammad').split(' '));
 const askPlain = s => ' ' + String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/n't\b/g, ' not').replace(/'s\b/g, '').replace(/[^a-z0-9$#&\/. ]+/g, ' ').replace(/[.?!]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 const askDate = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -5385,14 +5389,39 @@ function askCertCell(w, s) {
   return c.date ? askPill(c.date) : 'Yes';
 }
 
+// How close two words are: 0 = same, 1 = one letter different, and so on (gives up above max)
+function askTypo(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+const askStem = t => t.length > 4 && !/ss$/.test(t) ? t.replace(/ies$/, 'y').replace(/s$/, '') : t;
+// Swaps a misspelt word for the real one when nothing in the data starts with it ("plywod" becomes "plywood")
+function askSpell(words, vocab) {
+  const all = [...vocab];
+  return words.map(w => {
+    if (w.length < 5 || /\d/.test(w) || all.some(v => v.startsWith(askStem(w)))) return w;
+    let best = w, d = w.length > 7 ? 3 : 2;
+    all.forEach(v => { if (v.length > 3) { const k = askTypo(w, v, 2); if (k < d) { d = k; best = v; } } });
+    return best;
+  });
+}
+const askTokens = q => q.trim().split(' ').filter(t => t.length > 1 && !ASK_STOP.has(t));
+
 // Finds names in the question. Whole words only; a shared name returns everyone who has it.
 function askNamed(q, list, nameOf) {
-  const words = q.trim().split(' ').filter(t => t.length > 1 && !ASK_STOP.has(t));
+  let words = askTokens(q);
   if (!words.length) return [];
+  const own = list.map(x => askPlain(nameOf(x)).trim().split(' '));
+  words = askSpell(words, new Set(own.flat()));
   let best = 0;
-  const hits = list.map(x => {
-    const own = askPlain(nameOf(x)).trim().split(' ');
-    const score = words.filter(t => own.includes(t) || (t.length > 3 && own.some(o => o.startsWith(t)))).length;
+  const hits = list.map((x, i) => {
+    const score = words.filter(t => own[i].includes(t) || (t.length > 3 && own[i].some(o => o.startsWith(t)))).length;
     best = Math.max(best, score);
     return { x, score };
   });
@@ -5546,9 +5575,11 @@ function askProjects(q) {
   const hit = askNamed(q, cur.concat(done), x => x.name + ' ' + x.client);
   if (!asks && !money && !hit.length) return null;
   if (hit.length) { const inList = list.filter(x => hit.includes(x)); list = inList.length ? inList : hit; said += ' · matching the name in the question'; }
+  const top = /\b(biggest|largest|highest|most valuable|smallest|lowest)\b/.exec(q);
+  if (top && !money) { list = list.filter(x => x.value).sort((a, b) => /small|low/.test(top[0]) ? a.value - b.value : b.value - a.value); said += ` · ${/small|low/.test(top[0]) ? 'smallest' : 'biggest'} value first`; }
   if (money) { list = list.filter(x => x.left > 0).sort((a, b) => b.left - a.left); said += ' · money still to come in'; }
   const sum = k => list.reduce((n, x) => n + x[k], 0);
-  return { tab: 'works', title: money ? `${askMoney(sum('left'))} still to collect` : askS(list.length, 'project'), understood: said, weak: !asks && !money,
+  return { tab: 'works', title: money ? `${askMoney(sum('left'))} still to collect` : top && list.length ? `${list[0].name}, ${askMoney(list[0].value)}` : askS(list.length, 'project'), understood: said, weak: !asks && !money,
     note: money ? 'From Amount Remaining on current projects, plus completed projects marked "N" under Received. Projects with no value in the sheet are not counted.' : `Total value: ${askMoney(sum('value'))}. Blank values are not counted.`,
     head: ['Project', 'Client', 'Status', 'Value', 'Still to collect'], rows: list.map(x => [`<strong>${airEsc(x.name)}</strong>`, airEsc(x.client) || '—', x.state, x.value ? askMoney(x.value) : '—', x.left ? askMoney(x.left) : '—']) };
 }
@@ -5574,32 +5605,215 @@ function askHome(q) {
     head: ['Worker', 'Status', 'Left SG', 'Back in SG', 'Tickets'], rows: list.map(t => [`<strong>${airEsc(t.name)}</strong>`, say[airStatus(t, today)], airDate(t.left), airDate(t.back), askMoney(t.total)]) };
 }
 
-function askMaterials(q) {
-  const asks = /\b(price|prices|cost|costs|how much|supplier|suppliers|material|materials|cheapest)\b/.test(q);
-  const words = q.trim().split(' ').filter(t => t.length > 1 && !ASK_STOP.has(t) && !/^(supplier|suppliers|material|materials|cheapest)$/.test(t));
+// ── Material prices ──
+const ASK_PRICE = /\b(prices?|pricing|priced|costs?|costing|cheap\w*|lowest|expensive|suppliers?|suppl(?:y|ies|ied|ying)|sells?|selling|buy|buying|bought|purchase|vendors?|materials?|rentals?|rent|rate|rates|stockists?|(?:under|below) \$?\d+)\b/;
+const ASK_PRICE_WORDS = /^(prices?|pricing|priced|costs?|costing|cheap\w*|lowest|expensive|highest|best|better|suppliers?|suppl(y|ies|ied|ying)|sells?|selling|buy|buying|bought|purchase|vendors?|materials?|rentals?|rent|rate|rates|stockists?|per|each|unit|litres?|liters?|kg|sgd|item|items|brand|brands|kind|type|types|compare|comparison|under|below|than|less|more|over|good|want|looking|where|company|companies|you|know|using|use|used|charge|charges|go|going|should|would|will|recommend|sort|sorted|latest|new|available|got|offer|offers|quote|store|shop|shops|also|same|different|deal|deals)$/;
+// Words people use that the price list spells differently. "paint" means the paints themselves, which are mostly listed by brand.
+const ASK_NOT_PAINT = /remover|degreaser|sealer|primer|membrane|^w1\b|sovacryl|\d hardener|brush|roller|refill|silicone|tape|gun|thinner|turpentine|scrub|pad\b|stripper|spray|walnut|sayerlack/i;
+const ASK_MEANS = [
+  [/^paints?$/, (o, q) => o.group === 'painting' && (ASK_NOT_PAINT.test(q) || !ASK_NOT_PAINT.test(o.name)), 'Sealers, primers, waterproofing, wood finish, spray cans, thinner and tools are left out.'],
+  [/^tiles?$/, o => /\btiles?$/i.test(o.name) && o.group !== 'rental'],
+  [/^concrete$/, o => /^grade \d/i.test(o.name)],
+  [/^(rebars?|reinforcement)$/, o => o.group === 'civil' && /^[hr]\d/i.test(o.name)],
+  [/^(gypsum|plasterboards?|drywall)$/, o => /gyproc|gypsum/i.test(o.name)],
+  [/^(lights?|lighting|lamps?)$/, o => /light(?!er)|lamp/i.test(o.name) && !/^sayerlack|\(light\)|indicator/i.test(o.name)],
+  [/^(aircons?|acmv)$/, o => o.group === 'acmv'],
+  [/^(bins?|disposal|rubbish|skip)$/, o => o.group === 'rental' && /container|stone|primix/i.test(o.name)],
+  [/^(waterproof\w*)$/, o => /membrane|sovacryl|^w1\b|warrior|waterproof|quicseal/i.test(o.name + ' ' + o.supplier)],
+  [/^(ply)$/, o => /plywood/i.test(o.name)],
+  [/^(stainless)$/, o => /stainless|\bss\b|ss304/i.test(o.name)]
+];
+
+function askOffers() {
+  const seen = new Set(), out = [];
+  COSTS_TRADES.forEach(t => t.items.forEach(i => [i, ...(i.alt || [])].forEach(o => {
+    const supplier = (o.supplier || '').trim(), k = [i.name.toLowerCase(), o.price, supplier].join('|');
+    if (seen.has(k)) return;
+    seen.add(k);
+    // Size in litres or kg, so tins and bags of different sizes can be compared fairly
+    const m = `${i.name} ${i.size || ''}`.match(/(\d+(?:\.\d+)?)\s?(l|litres?|kg)\b/i), n = m ? parseFloat(m[1]) : 0;
+    out.push({ name: i.name, unit: i.unit || '', price: o.price || 0, supplier, updated: o.updated || '', group: t.id, label: t.label,
+               per: n && o.price ? o.price / n : 0, measure: n ? (/kg/i.test(m[2]) ? 'kg' : 'litre') : '',
+               words: askPlain(`${i.name} ${supplier}`).trim().split(/[ \/]+/), trade: askPlain(t.label).trim().split(/[ \/&]+/).filter(Boolean) });
+  })));
+  return out;
+}
+
+// strict: every word must match. Otherwise the closest matches are shown and the answer says so.
+function askMaterials(q, strict) {
+  const asks = ASK_PRICE.test(q), who = /\b(who|suppliers?|suppl(?:y|ies|ied|ying)|sells?|selling|where|vendors?|buy|stockists?)\b/.test(q);
+  const cheap = /\b(cheap\w*|lowest|best price|less expensive)\b/.test(q), dear = /\b(most expensive|highest|dearest)\b/.test(q);
+  const cap = (q.match(/\b(?:under|below|less than|cheaper than) \$?(\d+(?:\.\d+)?)/) || [])[1];
+  const offers = askOffers(), vocab = new Set(offers.flatMap(o => o.words.concat(o.trade)));
+  let words = askTokens(q.replace(/\b(?:under|below|less than|cheaper than) \$?\d+(?:\.\d+)?/, ' ')).filter(t => !ASK_PRICE_WORDS.test(t));
+  words = [...new Set(words)];
+  const base = { tab: 'costs', weak: !asks };
+
+  if (!words.length) {
+    if (!/\b(suppliers?|vendors?|material|materials)\b/.test(q)) return null;
+    const by = {};
+    offers.filter(o => o.supplier).forEach(o => { const s = by[o.supplier] = by[o.supplier] || { n: 0, l: {} }; s.n++; s.l[o.label] = 1; });
+    const list = Object.entries(by).sort((a, b) => b[1].n - a[1].n);
+    return { ...base, title: askS(list.length, 'supplier'), understood: 'suppliers in Material Costs', note: 'Prices with no supplier recorded are not counted.',
+      head: ['Supplier', 'Prices listed', 'Trades'], rows: list.map(([n, s]) => [`<strong>${airEsc(n)}</strong>`, s.n, airEsc(Object.keys(s.l).join(', '))]) };
+  }
+
+  const means = w => ASK_MEANS.find(m => m[0].test(w));
+  const fixed = words.map(w => means(w) ? w : askSpell([w], vocab)[0]);
+  const like = (l, w) => { const k = askStem(w); return l.some(x => x === w || x === k || (k.length > 2 && x.startsWith(k)) || (k.length > 4 && x.includes(k))); };
+  // A trade name ("electrical", "plumbing") means everything under that heading; other words must be in the item or supplier name
+  const byTrade = {};
+  fixed.forEach(w => { byTrade[w] = /^(electrical|plumbing|painting|masonry|partition|carpentry|timber|civil|structural|safety|rental|ironmongery|screeding|exhaust)$/.test(w) || !offers.some(o => like(o.words, w)); });
+  const lit = (o, w) => like(o.words, w) || (byTrade[w] && like(o.trade, w));
+  const hits = (o, w, loose) => { const m = !loose && means(w); return m ? m[1](o, q) : lit(o, w); };
+  let list = offers.filter(o => fixed.every(w => hits(o, w))), used = fixed, missed = [];
+  let loose = false;
+  if (!list.length) { list = offers.filter(o => fixed.every(w => hits(o, w, true))); loose = list.length > 0; }
+  if (!list.length) {
+    if (strict) return null;
+    // Keep the words that do match something, starting from the one that matches fewest prices
+    const n = w => offers.filter(o => hits(o, w)).length || offers.filter(o => hits(o, w, true)).length;
+    used = [];
+    fixed.map(w => [w, n(w)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]).forEach(([w]) => {
+      const now = (list.length ? list : offers).filter(o => hits(o, w) || (!offers.some(z => hits(z, w)) && hits(o, w, true)));
+      if (now.length) { list = now; used.push(w); }
+    });
+    missed = fixed.filter(w => !used.includes(w));
+    if (!list.length) return asks ? { ...base, none: true, title: 'No price found', understood: 'material costs · ' + fixed.join(' '), note: 'It is not in the Costs sheet, or it is listed under another name.', head: [], rows: [] } : null;
+  }
+  if (cap) list = list.filter(o => o.price && o.price < +cap);
+
+  // Something named exactly as asked comes first: "cement" is the bag of cement, not the cement mixer
+  const plain = o => askPlain(o.name.replace(/\(.*?\)/g, ' ')).trim(), exact = list.filter(o => plain(o) === fixed.join(' ') || plain(o) === fixed.map(askStem).join(' '));
+  const main = exact.length ? exact : list;
+  const priced = main.filter(o => o.price);
+  const m = ['litre', 'kg'].find(k => priced.every(o => ['painting', 'masonry', 'misc'].includes(o.group)) && priced.filter(o => o.measure === k).length >= priced.length * 0.6 && priced.filter(o => o.measure === k).length > 1);
+  const value = o => m ? (o.measure === m ? o.per : 1e6 + o.price) : o.price;
+  const rank = l => l.slice().sort((a, b) => (a.price ? 0 : 1) - (b.price ? 0 : 1) || (dear ? value(b) - value(a) : value(a) - value(b)));
+  const order = exact.length ? rank(exact).concat(rank(list.filter(o => !exact.includes(o)))) : rank(list);
+
+  const notes = [];
+  if (missed.length) notes.push(`Nothing in the price list matches "${airEsc(missed.join(' '))}", so these are the closest.`);
+  const fits = used.map(means).find(x => x && x[2]);
+  if (fits && !loose) notes.push(fits[2]);
+  const odd = loose && fixed.length === 1 && fixed[0];
+  if (odd) notes.push(`There is no price for ${airEsc(odd)} as such. These only have the word in the name.`);
+  const names = [...new Set(rank(main).filter(o => o.supplier).map(o => o.supplier))];
+  let title = askS(list.length, 'price');
+  const top = rank(main).filter(o => o.price && (!who || o.supplier));
+  if ((cheap || dear) && top.length && !odd) {
+    const t = top[0], tie = top.filter(o => Math.abs(value(o) - value(t)) < 0.005);
+    title = `${t.supplier || 'No supplier recorded'}: ${t.name}, ${askMoney(t.price)}${m && t.per ? ` (${askMoney(+t.per.toFixed(2))} a ${m})` : ''}`;
+    if (tie.length > 1) notes.push(`Same price: ${tie.slice(1, 5).map(o => airEsc((o.supplier ? o.supplier + ', ' : '') + o.name)).join('; ')}.`);
+    if (t.updated) notes.push(`That price is dated ${airEsc(t.updated)}.`);
+    const named = !t.supplier && cheap && top.find(o => o.supplier);
+    if (named) notes.push(`Cheapest with a supplier recorded: ${airEsc(named.supplier)}, ${airEsc(named.name)}, ${askMoney(named.price)}.`);
+    if (m) notes.push(`Ranked by price per ${m}, because the sizes differ.`);
+    else if (new Set(main.map(o => o.name)).size > 1) notes.push('Ranked by price only. These are different products or sizes, so compare like with like.');
+    const low = rank(main).find(o => o.price);
+    if (who && low && !low.supplier && value(low) < value(t)) notes.push(`${airEsc(low.name)} is lower at ${askMoney(low.price)}, but no supplier is recorded for it.`);
+  } else if (who && names.length) title = names.length > 4 ? askS(names.length, 'supplier') + ': ' + names.slice(0, 4).join(', ') + ' and others' : names.join(', ');
+  if (who && !names.length) notes.push('No supplier is recorded for these in the Costs sheet.');
+  if (order.length > 80) notes.push(`Showing the first 80 of ${order.length}.`);
+  return { ...base, title, partial: used.length < fixed.length / 2, none: false, understood: 'material costs · ' + used.join(' ') + (cheap ? ' · cheapest first' : dear ? ' · dearest first' : '') + (cap ? ' · under $' + cap : ''), note: notes.join(' '),
+    head: ['Item', 'Supplier', 'Price', ...(m ? ['Per ' + m] : []), 'Price date'],
+    rows: order.slice(0, 80).map(o => [`<strong>${airEsc(o.name)}</strong>`, airEsc(o.supplier) || '<span style="color:var(--text3)">Not recorded</span>', o.price ? askMoney(o.price) + (o.unit ? ' / ' + airEsc(o.unit) : '') : 'No price',
+      ...(m ? [o.per && o.measure === m ? askMoney(+o.per.toFixed(2)) : '—'] : []), airEsc(o.updated) || '<span style="color:var(--text3)">No date</span>']) };
+}
+
+// Rent, telephone, software and other monthly costs in the Overheads sheet
+function askRunning(q) {
+  const items = OH_DATA.properties.map(p => ({ name: p.name, kind: 'Property', amt: p.fees + p.instalment + p.rent + p.loan + p.maint + p.ema + p.utilities + p.parking, end: p.expiry }))
+    .concat(OH_DATA.software.map(x => ({ name: x.item, kind: x.cat, amt: x.cost, end: '' })));
+  let list = /\b(rent|rental|property|properties|dormitory|dorm|tenancy|lease)\b/.test(q) && !/\b(lift|forklift|container|lorry)\b/.test(q) ? items.filter(i => i.kind === 'Property') : /\bsoftwares?\b|\bsubscriptions?\b/.test(q) ? items.filter(i => i.kind !== 'Property') : [];
+  const w = askTokens(q).filter(t => !ASK_PRICE_WORDS.test(t) && !/^(property|properties|software|softwares|subscriptions?|tenancy|lease|monthly|pay|paying|bill|bills)$/.test(t));
+  const hit = w.length ? items.filter(i => w.every(t => askPlain(i.name + ' ' + i.kind).includes(' ' + askStem(t)))) : [];
+  if (hit.length) list = hit;
+  if (!list.length) return null;
+  return { tab: 'overheads', weak: !hit.length && w.length > 0, title: `${askMoney(+list.reduce((n, i) => n + i.amt, 0).toFixed(2))} a month`, understood: 'monthly costs in Overheads · ' + (hit.length ? w.join(' ') : list[0].kind === 'Property' ? 'properties' : 'software and others'),
+    head: ['Item', 'Type', 'A month', 'Expiry'], rows: list.map(i => [`<strong>${airEsc(i.name)}</strong>`, airEsc(i.kind), askMoney(i.amt), airEsc(i.end) || '—']) };
+}
+
+function askSubcons(q) {
+  if (!/\bsub ?con\w*\b/.test(q)) return null;
+  const all = loadSubcons(), w = askTokens(q).filter(t => !/^sub ?con/.test(t));
+  const hit = w.length ? all.filter(x => w.every(t => askPlain([x.name, x.trade, x.notes, x.projects].join(' ')).includes(' ' + askStem(t)))) : all;
+  return { tab: 'subcons', title: askS(hit.length, 'subcontractor'), understood: 'subcontractors' + (w.length ? ' · ' + w.join(' ') : ''), note: all.length ? '' : 'No subcontractors have been added on this computer yet.',
+    head: ['Name', 'Trade', 'Contact', 'Phone'], rows: hit.map(x => [`<strong>${airEsc(x.name)}</strong>`, airEsc(x.trade) || '—', airEsc(x.contact) || '—', airEsc(x.phone) || '—']) };
+}
+
+// "What is expiring soon?" with nothing named: every date in the app, soonest first
+function askAllExpiry(q, when, expiredOnly) {
+  const all = [], add = (kind, name, d) => { const n = normaliseDate(d); if (n && !noExpiry(n)) all.push({ kind, name, d: n }); };
+  WORKERS.forEach(w => {
+    add('Work permit', w.name, w.expiry); add('CSOC', w.name, w.csoc); add('BCSS', w.name, w.bcss);
+    Object.entries(w.certs || {}).forEach(([k, c]) => c.date && add(k, w.name, c.date));
+  });
+  OH_DATA.vehicles.forEach(v => add('Lorry COE', 'Lorry ' + v.lorry, v.coe));
+  [[RENEWALS.licences, 'Licence or certificate'], [RENEWALS.companyInsurance, 'Company insurance'], [RENEWALS.vehicleInsurance, 'Vehicle insurance'], [RENEWALS.roadTax, 'Road tax']].forEach(([l, k]) => l.forEach(i => add(k, i.name, i.renew)));
+  const to = when ? when.to : new Date(Date.now() + 120 * 864e5);
+  const list = all.filter(x => { const d = askDay(x.d); return expiredOnly ? isExpired(x.d) : when ? d >= when.from && d <= to : d <= to; }).sort((a, b) => askDay(a.d) - askDay(b.d));
+  return { tab: 'important', title: askS(list.length, 'item'), understood: 'every expiry date · ' + (expiredOnly ? 'already expired' : when ? 'expiring ' + when.say : 'within 4 months, or already expired'), note: 'Blank dates in the sheets cannot be included.',
+    head: ['What', 'Name', 'Expiry'], rows: list.map(x => [x.kind, `<strong>${airEsc(x.name)}</strong>`, askPill(x.d)]) };
+}
+
+// Last resort: look for the words anywhere in the app
+function askEverywhere(q) {
+  const all = [];
+  WORKERS.forEach(w => all.push(['Worker', w.name, `${w.nationality}. ${w.skills.join(', ')}`]));
+  if (sheetCache) ['current', 'completed'].forEach(k => sheetCache[k].slice(1).filter(r => r[0] && r[0] !== 'Project List').forEach(r => all.push([k === 'current' ? 'Current project' : 'Completed project', r[0], [r[1], r[2]].filter(Boolean).join(', ')])));
+  quotations.forEach(x => all.push(['Quotation', x.desc, `${x.client}, ${quotStatus(x).label}`]));
+  OH_DATA.vehicles.forEach(v => all.push(['Lorry', 'Lorry ' + v.lorry, v.coe ? 'COE to ' + v.coe : '']));
+  [...RENEWALS.licences, ...RENEWALS.companyInsurance].forEach(i => all.push(['Renewal', i.name, i.renew ? 'Expires ' + i.renew : 'No date yet']));
+  OH_DATA.properties.forEach(p => all.push(['Property', p.name, p.expiry || '']));
+  OH_DATA.software.forEach(x => all.push(['Monthly cost', x.item, askMoney(x.cost)]));
+  loadSubcons().forEach(x => all.push(['Subcontractor', x.name, [x.trade, x.phone, x.notes].filter(Boolean).join(', ')]));
+  (deployRows || []).forEach(r => all.push(['Deployment', `${r[3]} at ${r[2]}`, [r[1], r[4], r[7]].filter(Boolean).join(', ')]));
+  if (airCache) airCache.trips.forEach(t => all.push(['Air ticket', t.name, airDate(t.left)]));
+  askOffers().forEach(o => all.push(['Price', o.name, [o.supplier, o.price ? askMoney(o.price) : ''].filter(Boolean).join(', ')]));
+  const own = all.map(a => askPlain(a.join(' ')).trim().split(' '));
+  const words = askSpell(askTokens(q).filter(t => !ASK_PRICE_WORDS.test(t)), new Set(own.flat()));
   if (!words.length) return null;
-  const all = COSTS_TRADES.flatMap(t => t.items.map(i => ({ ...i, name: [i.name, i.size].filter(Boolean).join(' '), trade: t.label })));
-  const stem = t => t.length > 4 ? t.replace(/s$/, '') : t;
-  const list = all.filter(i => { const own = askPlain([i.name, i.supplier, i.trade].join(' ')); return words.every(t => own.includes(' ' + stem(t))); });
-  if (!list.length) return /\b(price|prices|supplier|suppliers|cheapest|materials?)\b/.test(q) ? { tab: 'costs', title: 'No price found', understood: 'material costs · ' + words.join(' '), head: [], rows: [] } : null;
-  const shown = list.slice(0, 60);
-  return { tab: 'costs', title: askS(list.length, 'price'), weak: !asks, understood: 'material costs · ' + words.join(' '), note: list.length > 60 ? 'Showing the first 60.' : '', head: ['Item', 'Supplier', 'Price'],
-    rows: shown.map(i => [`<strong>${airEsc(i.name)}</strong>`, airEsc(i.supplier) || '—', airEsc(typeof i.price === 'number' ? askMoney(i.price) : i.price || '') + (i.unit ? ' ' + airEsc(i.unit) : '')]) };
+  const score = own.map(o => words.filter(w => o.some(x => x.startsWith(askStem(w)))).length), best = Math.max(...score);
+  if (!best) return null;
+  const list = all.filter((a, i) => score[i] === best);
+  return { tab: '', title: askS(list.length, 'match', 'matches'), understood: 'the words "' + words.join(' ') + '" anywhere in the app', note: 'I was not sure what you were asking, so this is a plain word search.' + (best < words.length ? ' Not every word was found.' : '') + (list.length > 60 ? ' Showing the first 60.' : ''),
+    head: ['Where', 'Name', 'Details'], rows: list.slice(0, 60).map(a => [a[0], `<strong>${airEsc(a[1])}</strong>`, airEsc(a[2]) || '—']) };
 }
 
 function askAnswer(text) {
   const q = askPlain(text), when = askWhen(q), expiredOnly = /\b(expired|lapsed|overdue)\b/.test(q);
-  const neg = ASK_NO.test(q);
+  const neg = ASK_NO.test(q), price = ASK_PRICE.test(q);
   const wantsExpiry = /\b(expir\w*|renew\w*|due|running out|run out)\b/.test(q);
-  const workerWords = [...ASK_SKILLS, ...ASK_NATS].some(s => s[1].test(q)) || /\b(bcss|csoc|permits?|levy|levies|who|workers?)\b/.test(q);
-  const first = askLorries(q, when, expiredOnly) || askHome(q) || askOverheads(q) || (/\b(price|prices|supplier|suppliers|cheapest|materials?)\b/.test(q) && askMaterials(q));
-  if (first) return first;
+  const skillWord = [...ASK_SKILLS, ...ASK_NATS].some(s => s[1].test(q)), workerWords = skillWord || /\b(bcss|csoc|permits?|levy|levies|who|workers?)\b/.test(q);
+  const papers = /\b(bcss|csoc|permits?|levy|levies|core ?trades?|coe|road ?tax|quot\w*|overheads?|workhead|owe\w*|outstanding|collect\w*)\b/.test(q);
+  const tries = [];
+  const add = r => { if (r) tries.push(r); return r && !r.weak; };
+
+  // Buying and price questions. "How much is ..." counts too when it names something in the price list.
+  if (!papers && (price || /\bhow much\b/.test(q))) {
+    if (/\b(rent|software|softwares|subscriptions?|property|properties)\b/.test(q) && add(askRunning(q))) return tries.pop();
+    const m = askMaterials(q, true);
+    if (m) return m;
+    if (add(askRunning(q))) return tries.pop();
+    if (price && !/\b(projects?|jobs?|clients?|contracts?|lorry|lorries|coe|workers?)\b/.test(q)) { const n = askMaterials(q); if (n && !n.none && !n.partial) return n; }
+  }
+  // "Drywall screw" is something to buy, "drywall workers" is not
+  if (!papers && !/\b(who|workers?|can|staff|has|have)\b/.test(q)) {
+    const rest = askTokens(ASK_SKILLS.concat(ASK_NATS).reduce((t, k) => t.replace(new RegExp(k[1].source, 'g'), ' '), q).replace(/\blifts?\b/g, ' '));
+    if (skillWord ? rest.length : ASK_MEANS.some(m => askTokens(q).some(t => m[0].test(t)))) { const m = !when && !wantsExpiry && askMaterials(q, true); if (m) return m; }
+  }
+  const sub = askSubcons(q) || askLorries(q, when, expiredOnly) || askHome(q) || askOverheads(q);
+  if (sub) return sub;
   const project = askProjects(q);
   if (project && !project.weak) return project;
-  if (!/\b(bcss|csoc|permits?|levy)\b/.test(q)) { const r = askRenewals(q, when, expiredOnly); if (r) return r; }
+  if (price && !papers && !project) { const m = askMaterials(q); if (m) return m; }
+  if (!papers) { const r = askRenewals(q, when, expiredOnly); if (r) return r; }
+  if (wantsExpiry && !papers && !skillWord && !project && !/\b(workers?|who)\b/.test(q) && !askNamed(q.replace(/\b(soon|everything|anything|things?)\b/g, ' '), WORKERS, w => w.name).length) return askAllExpiry(q, when, expiredOnly);
   const worker = askWorkers(q, neg, when, wantsExpiry);
+  // "who" alone is not enough: "who is Busways" is not about a worker
   if (worker && (workerWords || !project)) return worker;
-  return project || worker || askMaterials(q);
+  return project || worker || askMaterials(q, true) || askRunning(q) || askEverywhere(q);
 }
 
 let askSeq = 0;
@@ -5612,13 +5826,13 @@ async function askRun(text) {
   out.innerHTML = '<div class="ask-meta">Checking the sheets…</div>';
   // Re-read the Worker List if it is more than a minute old; the rest is refreshed by the page itself
   const old = c => !c || Date.now() - c.fetchedAt > 60000;
-  await Promise.allSettled([old(workerSheetCache) && loadWorkerSheet(true), !overheadSheetCache && loadOverheadSheet(false), !sheetCache && loadSheetData(false), !quotCache && loadQuotations(false),
+  await Promise.allSettled([old(workerSheetCache) && loadWorkerSheet(true), !overheadSheetCache && loadOverheadSheet(false), !sheetCache && loadSheetData(false), !quotCache && loadQuotations(false), !costsCache && loadCostsSheet(false), !deployCache && /\b(deploy\w*|sites?|today|yesterday)\b/i.test(q) && loadDeployments(false),
     /\b(leave|tickets?|overseas|home)\b/i.test(q) && loadAirTickets(true)]);
   if (seq !== askSeq) return;   // a newer question was asked meanwhile
   let a = null;
   try { a = askAnswer(q); } catch (e) { console.warn('Ask box:', e); }
   if (!a) {
-    out.innerHTML = `<div class="ask-title">I could not work out that question</div><div class="ask-meta">Try a skill, a certificate, a worker, a project, a lorry or a quotation, for example "who has forklift" or "permits expiring in 3 months".</div>`;
+    out.innerHTML = `<div class="ask-title">I could not work out that question</div><div class="ask-meta">Nothing in the sheets matches those words. Try a skill, a certificate, a material, a supplier, a project or a lorry, for example "who has forklift" or "permits expiring in 3 months".</div>`;
     return;
   }
   const stale = a.tab === 'workers' && !workerSheetCache;
@@ -5626,7 +5840,7 @@ async function askRun(text) {
     <div class="ask-meta">Searched for: ${airEsc(a.understood)}${stale ? ' · <strong style="color:#B3221A">Worker List could not be reached, so this is an old saved copy</strong>' : ''}</div>
     ${a.rows.length ? `<div class="ask-table"><table><thead><tr>${a.head.map(h => `<th>${airEsc(h)}</th>`).join('')}</tr></thead><tbody>${a.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
     ${a.note ? `<div class="ask-meta">${a.note}</div>` : ''}
-    <button class="btn" onclick="switchTab('${a.tab}')"${a.tab === 'works' ? ' style="display:none"' : ''}>Open the full list</button>`;
+    <button class="btn" onclick="switchTab('${a.tab}')"${!a.tab || a.tab === 'works' ? ' style="display:none"' : ''}>Open the full list</button>`;
 }
 document.getElementById('ask-chips').innerHTML = ASK_EXAMPLES.map(e => `<button type="button" class="ask-chip" onclick="askRun(this.textContent)">${e}</button>`).join('');
 
